@@ -33,18 +33,45 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Faded Transit Map & Photographic Backdrop Layer */
+    /* =====================================================================
+       SCARBOROUGH LANDMARKS CROSSFADE BACKGROUND SLIDESHOW
+       ===================================================================== */
+    .bg-slideshow {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      overflow: hidden;
+      background-color: var(--bg-paper);
+    }
+
+    .bg-slide {
+      position: absolute;
+      inset: -2%;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transform: scale(1.04);
+      filter: sepia(18%) contrast(92%);
+      transition: opacity 2.2s ease-in-out, transform 12s ease-out;
+    }
+
+    .bg-slide.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Soft Archival Paper Veil over Slideshow for High Readability */
     body::before {
       content: "";
       position: fixed;
       inset: 0;
       z-index: -2;
-      background-image:
-        linear-gradient(to bottom, rgba(248, 246, 241, 0.89), rgba(248, 246, 241, 0.95)),
-        url("https://images.unsplash.com/photo-1517732306149-e8f829eb588a?auto=format&fit=crop&w=1400&q=60");
-      background-size: cover;
-      background-position: center;
-      filter: sepia(15%) contrast(94%);
+      pointer-events: none;
+      background: linear-gradient(
+        to bottom,
+        rgba(248, 246, 241, 0.80),
+        rgba(248, 246, 241, 0.88)
+      );
     }
 
     /* Subtle Architectural Transit Grid Watermark */
@@ -53,9 +80,27 @@
       position: fixed;
       inset: 0;
       z-index: -1;
-      opacity: 0.22;
+      opacity: 0.2;
       pointer-events: none;
       background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23006699' stroke-width='0.8'%3E%3Cpath d='M0 50 H200 M0 150 H200 M50 0 V200 M150 0 V200' stroke-dasharray='4 4'/%3E%3Cpath d='M0 165 L65 100 H155 L200 55' stroke='%23b86b35' stroke-width='1.2'/%3E%3Ccircle cx='65' cy='100' r='3.5' fill='%23f8f6f1' stroke='%23006699' stroke-width='1.5'/%3E%3Ccircle cx='155' cy='100' r='3.5' fill='%23f8f6f1' stroke='%23006699' stroke-width='1.5'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* Subtle Landmark Caption Tag in Corner */
+    .bg-caption-pill {
+      position: fixed;
+      bottom: 12px;
+      left: 14px;
+      z-index: 5;
+      background: rgba(248, 246, 241, 0.88);
+      border: 1px solid var(--border-gallery);
+      color: var(--ink-muted);
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+      transition: opacity 0.6s ease;
     }
 
     /* Gallery Header & Scarborough Emblem */
@@ -151,11 +196,12 @@
 
     /* Main Gallery Wizard Card */
     .wizard-card {
-      background: var(--bg-card);
+      background: rgba(255, 255, 255, 0.96);
       padding: 2rem 1.75rem;
       border-radius: 14px;
       border: 1px solid var(--border-gallery);
-      box-shadow: 0 12px 36px rgba(26, 30, 28, 0.06);
+      box-shadow: 0 12px 36px rgba(26, 30, 28, 0.08);
+      backdrop-filter: blur(6px);
     }
 
     /* Step Progress Header */
@@ -600,7 +646,6 @@
       to { opacity: 1; }
     }
 
-    /* Subtle archival paper watermark across full-page view-book */
     .vb-fullpage::before {
       content: "";
       position: absolute;
@@ -608,7 +653,7 @@
       z-index: 0;
       opacity: 0.08;
       pointer-events: none;
-      background-image: url("https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=1600&q=60");
+      background-image: url("https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Scarborough_bluffs_-b.jpg/1600px-Scarborough_bluffs_-b.jpg");
       background-size: cover;
       background-position: center;
     }
@@ -674,7 +719,7 @@
       color: #ffffff;
     }
 
-    /* Page Switcher Bar (Separate Pages) */
+    /* Page Switcher Bar */
     .vb-page-bar {
       position: relative;
       z-index: 2;
@@ -755,7 +800,6 @@
       border-bottom: 1px solid var(--border-gallery);
     }
 
-    /* Page 1: Expansive Side-by-Side Research Essays */
     .research-article {
       display: flex;
       gap: 2rem;
@@ -826,7 +870,6 @@
       color: var(--ink-primary);
     }
 
-    /* Page 2: Detailed Creation Process Chapters */
     .process-chapter {
       background: #ffffff;
       border: 1px solid var(--border-gallery);
@@ -882,7 +925,6 @@
       border-radius: 4px;
     }
 
-    /* Page 3: Future Hopes & Dreams Essays */
     .hopes-stack {
       display: flex;
       flex-direction: column;
@@ -915,7 +957,6 @@
       margin-bottom: 0;
     }
 
-    /* Page 4: Credits & Colophon */
     .colophon-card {
       background: #ffffff;
       border: 1px solid var(--border-gallery);
@@ -952,7 +993,6 @@
       text-align: right;
     }
 
-    /* Sticky Bottom Book Pager */
     .vb-bottom-pager {
       position: relative;
       z-index: 2;
@@ -1039,6 +1079,10 @@
   </style>
 </head>
 <body>
+
+  <!-- ICONIC SCARBOROUGH LANDMARKS CROSSFADE BACKGROUND -->
+  <div id="scarboroughBgSlideshow" class="bg-slideshow" aria-hidden="true"></div>
+  <div id="bgCaptionPill" class="bg-caption-pill">Scarborough Bluffs • Bluffer’s Park</div>
 
   <!-- SCARBOROUGH ICONOGRAPHY GALLERY HEADER -->
   <header class="gallery-header">
@@ -1199,7 +1243,6 @@
        ========================================================================= -->
   <div id="viewBookFullPage" class="vb-fullpage hidden" role="dialog" aria-modal="true" aria-labelledby="vbMastheadTitle">
 
-    <!-- Sticky Publication Masthead -->
     <header class="vb-masthead">
       <div class="vb-masthead-inner">
         <div>
@@ -1211,7 +1254,6 @@
       </div>
     </header>
 
-    <!-- Separate Page Navigation Tabs -->
     <nav class="vb-page-bar" aria-label="View-Book Pages">
       <div class="vb-page-bar-inner">
         <button type="button" class="vb-page-tab active" data-page-index="0">Page 1: Research &amp; Context</button>
@@ -1221,10 +1263,9 @@
       </div>
     </nav>
 
-    <!-- Full-Page Scrollable Reading Canvas -->
     <div id="vbScrollCanvas" class="vb-scroll-canvas">
 
-      <!-- ==================== PAGE 1: RESEARCH & CONTEXT ==================== -->
+      <!-- PAGE 1: RESEARCH & CONTEXT -->
       <article class="vb-page-sheet" data-page-sheet="0">
         <div class="vb-page-kicker">Chapter I • Field Research &amp; Historical Grounding</div>
         <h1 class="vb-page-heading">Transit Memory &amp; Spatial Equity in Scarborough</h1>
@@ -1232,13 +1273,11 @@
           Before designing a single laser-cut street or fibre-optic line, this project began by listening to Scarborough’s transit history—examining how infrastructure shapes dignity, daily rhythm, and belonging across Toronto’s east end.
         </p>
 
-        <!-- Research Block 1 (Image Left + Long-Form Paragraphs Right) -->
         <section class="research-article">
           <div class="research-media-col">
-            <!-- Swap src with your own archival photo, e.g., "images/line3-srt.jpg" -->
-            <img src="https://images.unsplash.com/photo-1517732306149-e8f829eb588a?auto=format&fit=crop&w=900&q=80" alt="Elevated Line 3 Scarborough RT Guideway" />
+            <img src="images/RT.jpg" alt="Scarborough Bluffs Coastline" />
             <div class="research-fig-caption">
-              Fig 1.1 — Elevated transit guideways along the former Line 3 SRT alignment between Kennedy and McCowan.
+              Fig 1.1 — Elevated transit guideways and Lake Ontario’s Scarborough Bluffs shoreline.
             </div>
           </div>
           <div class="research-prose-col">
@@ -1256,12 +1295,11 @@
           “Efficient transit isn’t only measured in minutes saved—it is measured in whether an elder, a parent with a stroller, or a wheelchair user can board in peace without fighting for space.”
         </blockquote>
 
-        <!-- Research Block 2 (Image Right + Long-Form Paragraphs Left) -->
         <section class="research-article reverse">
           <div class="research-media-col">
-            <img src="https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=900&q=80" alt="Regional rail and bus transfer corridors" />
+            <img src="images/civic.jpg" alt="Scarborough Civic Centre" />
             <div class="research-fig-caption">
-              Fig 1.2 — Peak-hour multimodal transfers connecting regional GO corridors with local arterial bus routes.
+              Fig 1.2 — Scarborough Civic Centre, designed by Raymond Moriyama as an anchor for east-end civic life.
             </div>
           </div>
           <div class="research-prose-col">
@@ -1270,23 +1308,22 @@
               Field observations along Kingston Road, Morningside Avenue, Lawrence East, and Steeles highlighted how mixed-traffic congestion and narrow boarding zones disproportionately affect disabled commuters, shift workers, and students travelling between campuses like UTSC and Centennial College.
             </p>
             <p>
-              When dedicated transit lanes, level-boarding platforms, and generous priority bays are absent, physical friction builds inside every vehicle. By simulating individual residents moving across a calibrated network, this installation visualizes how thoughtful routing distributes capacity and restores calm to shared public space.
+              When dedicated transit lanes, level-boarding platforms, and generous priority bays are absent, those who are differently-abled can frequently become roadblocks as opposed to valued members of society. Friction in vibration, poor train/bus maintenance, and delayed commutes increase commuter friction. This can mean arguments, neglect, verbal & physical assault. By promoting a cross-scarborough transit network as opposed to the conventional means of transport which serve to solely shuttle scarbarians downtown, we establish the groundwork for a more beautiful Scarborough.
             </p>
           </div>
         </section>
 
-        <!-- Research Block 3 (Image Left + Long-Form Paragraphs Right) -->
         <section class="research-article">
           <div class="research-media-col">
-            <img src="https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?auto=format&fit=crop&w=900&q=80" alt="Scarborough community hubs and neighbourhoods" />
+            <img src="images/guildpark.jpg" alt="Guild Park and Gardens in Scarborough" />
             <div class="research-fig-caption">
-              Fig 1.3 — Cultural gathering hubs from Pacific Mall and Agincourt GO down to Guildwood and the Bluffs.
+              Fig 1.3 — Guild Park and Gardens along the Scarborough Bluffs, preserving architectural memory amid nature.
             </div>
           </div>
           <div class="research-prose-col">
             <h3>3. Cultural Anchors &amp; Neighbourhood Flows</h3>
             <p>
-              Scarborough is a polycentric city within a city—its daily movement patterns revolve around beloved community anchors rather than a single downtown core. From food courts at Pacific Mall and civic plazas at Scarborough Town Centre to coastal trails near Guildwood GO, each neighbourhood carries its own tempo.
+              Scarborough is a polycentric city within a city—its daily movement patterns revolve around beloved community anchors rather than a single downtown core. From food courts at Pacific Mall and civic plazas at Scarborough Town Centre to coastal trails near Guildwood GO, each neighbourhood carries its own cultural history, and greater purpose for the GTA.
             </p>
             <p>
               Every commuter archetype in the interactive creator reflects real journeys observed across these nine calibrated hubs, linking food, education, work, and home into a living tapestry of light.
@@ -1295,7 +1332,7 @@
         </section>
       </article>
 
-      <!-- ==================== PAGE 2: CREATION PROCESS ==================== -->
+      <!-- PAGE 2: CREATION PROCESS -->
       <article class="vb-page-sheet hidden" data-page-sheet="1">
         <div class="vb-page-kicker">Chapter II • Material Craft &amp; Systems Engineering</div>
         <h1 class="vb-page-heading">How Scarborough 2077 Was Built</h1>
@@ -1310,13 +1347,10 @@
             <p>
               Custom geographic vector files of Scarborough’s rail corridors, ravines (Highland Creek and the Don Valley), and arterial avenues were drafted and precision laser-cut into stacked acrylic sheets. Separating subterranean tunnels, at-grade busways, and elevated guideways onto distinct physical planes gives the map sculptural depth and allows edge-lit engravings to glow softly.
             </p>
-            <p>
-              Registration holes were micro-drilled directly at each of the nine key transit hubs so light conduits could rise cleanly through the map layers without obscuring the etched street grid.
-            </p>
             <div class="chapter-tech-tags">
-              <span class="tech-chip">Adobe Illustrator / Vector GIS</span>
-              <span class="tech-chip">Laser-Cut Clear &amp; Frosted Acrylic</span>
-              <span class="tech-chip">Layered Topographic Stack</span>
+              <span class="tech-chip">Vector GIS Cartography</span>
+              <span class="tech-chip">Laser-Cut Acrylic Stack</span>
+              <span class="tech-chip">Topographic Layers</span>
             </div>
           </div>
         </div>
@@ -1328,13 +1362,10 @@
             <p>
               To bring movement to the model without bulky wires crossing the landscape, individual optical fibres were hand-threaded beneath the base and anchored to a 16×16 WS2812B addressable LED matrix. Each station node receives light piped directly from its dedicated LED index, turning digital color values into crisp pinpoints of glow on the surface.
             </p>
-            <p>
-              When multiple visitors add residents simultaneously, overlapping routes blend their RGB light values in real time—visually revealing where transit corridors converge and share demand.
-            </p>
             <div class="chapter-tech-tags">
               <span class="tech-chip">End-Glow Optical Fibres</span>
               <span class="tech-chip">WS2812B 16×16 Matrix</span>
-              <span class="tech-chip">Custom Light Manifold</span>
+              <span class="tech-chip">Ambient Edge Strip</span>
             </div>
           </div>
         </div>
@@ -1345,9 +1376,6 @@
             <h3>Web Serial Calibration &amp; Graph Pathfinding Engine</h3>
             <p>
               Because hand-wired optical fibres map to non-sequential LED indices on the matrix, a dedicated browser-based calibration suite was built using the Web Serial API (at 115200 baud). Each physical fibre was illuminated one-by-one and bound to its corresponding station node in <code>SCARBOROUGH_GRAPH</code>.
-            </p>
-            <p>
-              During the daily simulation loop, a breadth-first search (BFS) pathfinding algorithm calculates realistic multi-stop journeys between stations, advancing residents every 15 simulated minutes with fading breadcrumb trails.
             </p>
             <div class="chapter-tech-tags">
               <span class="tech-chip">Web Serial API (115200 Baud)</span>
@@ -1373,7 +1401,7 @@
         </div>
       </article>
 
-      <!-- ==================== PAGE 3: FUTURE HOPES & DREAMS ==================== -->
+      <!-- PAGE 3: FUTURE HOPES & DREAMS -->
       <article class="vb-page-sheet hidden" data-page-sheet="2">
         <div class="vb-page-kicker">Chapter III • Speculative Urbanism &amp; Collective Care</div>
         <h1 class="vb-page-heading">Future Hopes &amp; Dreams for Scarborough 2077</h1>
@@ -1386,9 +1414,6 @@
             <h3>I. Peaceful, Dignified &amp; Barrier-Free Mobility</h3>
             <p>
               In 2077, accessibility is never an afterthought or a mechanical ramp struggling against a snowbank. Every station across Scarborough features zero-step level boarding, redundant high-speed elevators, wide tactile pathways, and spacious priority bays inside every vehicle.
-            </p>
-            <p>
-              Disabled riders, elders, parents with strollers, and fatigued shift workers move through the network with calm predictability—supported by dynamic fleet dispatch that expands capacity before platforms ever become overcrowded.
             </p>
           </section>
 
@@ -1408,7 +1433,7 @@
         </div>
       </article>
 
-      <!-- ==================== PAGE 4: CREDITS ==================== -->
+      <!-- PAGE 4: CREDITS -->
       <article class="vb-page-sheet hidden" data-page-sheet="3">
         <div class="vb-page-kicker">Chapter IV • Colophon &amp; Acknowledgments</div>
         <h1 class="vb-page-heading">Credits &amp; Community Acknowledgments</h1>
@@ -1428,15 +1453,11 @@
             </li>
             <li>
               <span class="colophon-role">Embedded Hardware &amp; Electronics</span>
-              <span class="colophon-detail">Arduino Microcontroller &amp; WS2812B 16×16 Addressable LED Matrix</span>
+              <span class="colophon-detail">Arduino Microcontroller, WS2812B 16×16 Matrix &amp; Ambient Strip</span>
             </li>
             <li>
               <span class="colophon-role">Interactive Software &amp; Networking</span>
               <span class="colophon-detail">HTML5 / CSS3 / JavaScript, Web Serial API &amp; HiveMQ MQTT</span>
-            </li>
-            <li>
-              <span class="colophon-role">Speculative Visuals &amp; Cartography</span>
-              <span class="colophon-detail">Scarborough Transit Network &amp; 2077 Climate-Adapted Concept Scenes</span>
             </li>
           </ul>
         </div>
@@ -1448,7 +1469,6 @@
 
     </div>
 
-    <!-- Sticky Bottom Book Page Controls -->
     <footer class="vb-bottom-pager">
       <div class="vb-pager-inner">
         <div class="pager-group">
@@ -1462,6 +1482,53 @@
   </div>
 
   <script>
+    // =========================================================================
+    // ICONIC SCARBOROUGH LANDMARKS BACKGROUND SLIDESHOW
+    // (Replace any URL below with your own local image path, e.g., "images/bluffs.jpg")
+    // =========================================================================
+   const SCARBOROUGH_BACKDROPS = [
+      {
+        title: "Scarborough Bluffs • Bluffer’s Park",
+        url: "images/bluffs.jpg"
+      },
+      {
+        title: "Pacific Mall • Steeles & Kennedy",
+        url: "images/Pacific_Mall.jpg"
+      },
+      {
+        title: "Patty Time • 2919 Lawrence Ave E",
+        url: "images/Patty_time.jpg"
+      },
+      {
+        title: "Rouge National Urban Park • Scarborough",
+        url: "images/Rouge_park.jpg"
+      }
+    ];
+
+    (function initBackgroundSlideshow() {
+      const container = document.getElementById("scarboroughBgSlideshow");
+      const captionPill = document.getElementById("bgCaptionPill");
+      if (!container || SCARBOROUGH_BACKDROPS.length === 0) return;
+
+      const slideEls = SCARBOROUGH_BACKDROPS.map((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "bg-slide" + (idx === 0 ? " active" : "");
+        div.style.backgroundImage = `url("${item.url}")`;
+        container.appendChild(div);
+        return div;
+      });
+
+      let currentSlide = 0;
+      captionPill.textContent = SCARBOROUGH_BACKDROPS[0].title;
+
+      setInterval(() => {
+        slideEls[currentSlide].classList.remove("active");
+        currentSlide = (currentSlide + 1) % slideEls.length;
+        slideEls[currentSlide].classList.add("active");
+        captionPill.textContent = SCARBOROUGH_BACKDROPS[currentSlide].title;
+      }, 7500); // Smooth crossfade every 7.5 seconds
+    })();
+
     // --- BESPOKE 2077 CYBERPUNK CLIMATE-ADAPTED SCARBOROUGH ARTWORK GENERATOR ---
     function build2077SceneArt(sceneType, accentHex, secondaryHex) {
       const scenes = {
@@ -1755,7 +1822,6 @@
 
     const SAMPLE_NAMES = ["Tariq", "Priya", "Malik", "Mei-Ling", "Devon", "Amina", "Kofi", "Sofia", "Nadia", "Jordan"];
 
-    // --- WIZARD STATE ---
     let currentStep = 1;
     const totalSteps = 5;
     const state = {
@@ -1970,7 +2036,6 @@
       vbNextPageBtn.disabled = activeBookPage === totalBookPages - 1;
       vbNextPageBtn.textContent = activeBookPage === totalBookPages - 1 ? "End of Book" : "Next Page →";
 
-      // Scroll the full-page reading canvas cleanly back to the top of the newly opened page
       vbScrollCanvas.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -2065,7 +2130,6 @@
       });
     });
 
-    // Initialize UI
     initChoices();
     renderWizardStep();
   </script>

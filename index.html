@@ -3,14 +3,14 @@
 <head>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <meta charset="UTF-8" />
-  <title>Scarborough Fibre-Optic Lifestyle & Calibration Suite</title>
+  <title>Scarborough Fibre-Optic Lifestyle & Rapid Calibration Suite</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 780px; margin: 1.5rem auto; background: #121212; color: #f0f0f0; padding: 0 1rem; }
-    .card { background: #1e1e1e; padding: 1.4rem; border-radius: 8px; margin-bottom: 1rem; border: 1px solid #2c2c2c; }
+    body { font-family: system-ui, sans-serif; max-width: 860px; margin: 1.5rem auto; background: #121212; color: #f0f0f0; padding: 0 1rem 3rem 1rem; }
+    .card { background: #1e1e1e; padding: 1.35rem; border-radius: 8px; margin-bottom: 1rem; border: 1px solid #2c2c2c; }
     h2 { margin-top: 0; font-size: 1.05rem; color: #fff; }
-    label { display: block; margin-top: 0.7rem; font-size: 0.85rem; color: #aaa; }
+    label { display: block; margin-top: 0.65rem; font-size: 0.84rem; color: #aaa; }
     select, input, button, textarea { width: 100%; padding: 0.6rem; margin-top: 0.25rem; border-radius: 4px; border: 1px solid #333; background: #2a2a2a; color: #fff; box-sizing: border-box; font-size: 0.92rem; }
-    button { background: #0078d4; border: none; font-weight: bold; cursor: pointer; margin-top: 0.85rem; }
+    button { background: #0078d4; border: none; font-weight: bold; cursor: pointer; margin-top: 0.75rem; }
     button:hover:not(:disabled) { background: #0086f0; }
     button:disabled { background: #3a3a3a; color: #777; cursor: not-allowed; }
     .row { display: flex; gap: 0.6rem; align-items: center; }
@@ -26,8 +26,20 @@
     .roster-sub { font-size: 0.78rem; color: #aaa; margin-top: 0.2rem; }
     .remove-btn { width: auto; margin: 0; padding: 0.35rem 0.65rem; background: #3a3a3a; font-size: 0.8rem; flex: 0 0 auto; }
     .remove-btn:hover { background: #b91c1c; }
-    .led-badge { font-size: 1.4rem; font-weight: bold; text-align: center; color: #4ec9b0; background: #111; padding: 0.5rem; border-radius: 4px; border: 1px solid #333; flex: 1; }
-    textarea { font-family: monospace; font-size: 0.8rem; height: 150px; margin-top: 0.5rem; }
+
+    /* Rapid Calibration Styles */
+    .led-badge { font-size: 1.5rem; font-weight: bold; text-align: center; color: #4ec9b0; background: #111; padding: 0.55rem; border-radius: 6px; border: 1px solid #333; flex: 1.2; font-family: monospace; }
+    .cal-owner-banner { margin-top: 0.6rem; padding: 0.55rem 0.8rem; border-radius: 5px; background: #141414; border: 1px solid #2e2e2e; font-size: 0.86rem; color: #ccc; display: flex; justify-content: space-between; align-items: center; }
+    .rapid-bind-box { background: #16222c; border: 1px solid #244763; padding: 1rem; border-radius: 8px; margin-top: 0.9rem; }
+    .progress-pill { background: #1a3a2a; color: #6ee7b7; border: 1px solid #2d6a4f; padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.8rem; font-family: monospace; }
+    .matrix-table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; font-size: 0.86rem; }
+    .matrix-table th, .matrix-table td { text-align: left; padding: 0.45rem 0.55rem; border-bottom: 1px solid #2c2c2c; }
+    .matrix-table th { color: #999; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .matrix-table tr.mapped-row td { color: #e2e8f0; }
+    .matrix-table tr.unmapped-row td { color: #888; }
+    .mini-btn { margin: 0; padding: 0.3rem 0.55rem; font-size: 0.78rem; width: auto; }
+    .led-input-cell { width: 78px !important; margin: 0 !important; padding: 0.3rem 0.45rem !important; font-family: monospace; text-align: center; }
+    textarea { font-family: monospace; font-size: 0.78rem; height: 170px; margin-top: 0.5rem; }
     #log { font-family: monospace; font-size: 0.82rem; color: #4ec9b0; background: #0d0d0d; padding: 0.75rem; border-radius: 4px; height: 120px; overflow-y: auto; }
   </style>
 </head>
@@ -48,7 +60,7 @@
   <!-- MODE SWITCHER TABS -->
   <div class="tabs">
     <button id="tabSimBtn" class="tab-btn active" type="button">1. Multi-Character Lifestyle Simulator</button>
-    <button id="tabCalBtn" class="tab-btn" type="button">2. LED Calibration & Station Renamer</button>
+    <button id="tabCalBtn" class="tab-btn" type="button">2. Rapid 39-Landmark LED Mapper (I – XXXIX)</button>
   </div>
 
   <!-- ================= TAB 1: SIMULATOR VIEW ================= -->
@@ -65,17 +77,17 @@
           <input type="color" id="charColor" value="#22c55e" />
         </div>
         <div>
-          <label>Home Station</label>
+          <label>Home Landmark</label>
           <select id="homeNode"></select>
         </div>
       </div>
 
       <label>Lifestyle / Personality Archetype</label>
       <select id="personality">
-        <option value="PACIFIC_MALL_FOODIE">Pacific Mall Foodie & Shopper (Agincourt GO, Pacific Mall, STC)</option>
-        <option value="EAST_COMMUTER">Lakeshore East Commuter (Kennedy, Guildwood GO, Morningside)</option>
-        <option value="CROSSTOWN_RIDER">Crosstown & RT Rider (Don Valley, Kennedy, Lawrence RT, STC)</option>
-        <option value="GO_TRAIN_EXPLORER">GO Corridor Explorer (Scarborough GO, Agincourt GO, Guildwood GO)</option>
+        <option value="PACIFIC_MALL_FOODIE">Northern Malls & Parks (Agincourt GO → Woodside → Milliken → Bridlewood)</option>
+        <option value="EAST_COMMUTER">Lakeshore East & Bluffs (Rouge Hill → Guildwood → Bluffer's Park → Kennedy)</option>
+        <option value="CROSSTOWN_RIDER">Line 5 Eglinton & Civic Core (Pharmacy → Golden Mile → Kennedy → STC)</option>
+        <option value="GO_TRAIN_EXPLORER">Stouffville & Lakeshore GO Loop (Scarborough GO → Agincourt GO → Milliken GO)</option>
         <option value="CUSTOM_LOOP">Simple Round-Trip Loop (Home ↔ Destination)</option>
       </select>
 
@@ -111,46 +123,82 @@
     <div id="statusBanner">Day 1 | 06:00 — Waiting to start</div>
   </div>
 
-  <!-- ================= TAB 2: CALIBRATION & RENAMER VIEW ================= -->
+  <!-- ================= TAB 2: RAPID 39-LANDMARK CALIBRATION VIEW ================= -->
   <div id="calView" class="hidden">
     <div class="card">
-      <h2>Step Through Raw Matrix LEDs (0–255)</h2>
-      <p style="font-size: 0.85rem; color: #bbb; margin-top: 0;">
-        Lights up one LED in bright white so you can trace its fibre on the map. Tip: Use <b>← / → Arrow Keys</b>.
+      <div class="row" style="justify-content: space-between; margin-bottom: 0.5rem;">
+        <h2 style="margin: 0;">Step 1: Sweep Raw Matrix LEDs (0–255)</h2>
+        <span id="calProgressPill" class="progress-pill">0 / 39 Mapped</span>
+      </div>
+      <p style="font-size: 0.84rem; color: #bbb; margin-top: 0;">
+        Use <b>← / → Arrow Keys</b> to step through physical LEDs. When a laser hole lights up on your map, assign it below.
       </p>
+
       <div class="row">
         <button id="prevLedBtn" type="button" disabled style="margin-top:0;">← Prev LED</button>
         <div class="led-badge" id="calLedBadge">LED #0</div>
         <button id="nextLedBtn" type="button" disabled style="margin-top:0;">Next LED →</button>
       </div>
-      <div class="row" style="margin-top: 0.6rem;">
-        <input type="number" id="jumpLedInput" min="0" max="255" value="0" style="margin-top:0;" />
-        <button id="jumpLedBtn" type="button" disabled style="margin-top:0;">Light LED</button>
+
+      <div class="row" style="margin-top: 0.55rem;">
+        <input type="number" id="jumpLedInput" min="0" max="255" value="0" style="margin-top:0;" placeholder="LED #" />
+        <button id="jumpLedBtn" type="button" disabled style="margin-top:0;">Light LED #</button>
+        <button id="nextUnassignedLedBtn" type="button" disabled style="margin-top:0; background:#475569;">Next Unclaimed LED ⏭</button>
+      </div>
+
+      <div id="calOwnerBanner" class="cal-owner-banner">
+        <span>Currently assigned to: <strong id="currentLedOwnerText" style="color:#ffd166;">Unassigned</strong></span>
+        <button id="lightAllMappedBtn" type="button" disabled class="mini-btn" style="background:#0f766e;">Preview All Mapped Holes</button>
+      </div>
+
+      <!-- ONE-CLICK BIND & ADVANCE -->
+      <div class="rapid-bind-box">
+        <label style="margin-top:0; color:#7dd3fc; font-weight:bold;">
+          Step 2: Which laser hole (I – XXXIX) just lit up?
+        </label>
+        <div class="row" style="margin-top: 0.35rem;">
+          <select id="activeLandmarkSelect" style="margin-top:0; flex: 2;"></select>
+          <button id="bindAndAdvanceBtn" type="button" style="margin-top:0; background:#2ea043; flex: 1.4;">
+            Bind LED #<span id="bindBtnLedNum">0</span> &amp; Next →
+          </button>
+        </div>
+        <div style="font-size: 0.78rem; color: #94a3b8; margin-top: 0.45rem;">
+          Shortcut: Press <b>Enter</b> while the dropdown is focused to bind the current LED and automatically jump to the next unmapped landmark.
+        </div>
       </div>
     </div>
 
+    <!-- FULL 39-ITEM MASTER TABLE -->
     <div class="card">
-      <h2>Edit Existing Station Name or LED Mapping</h2>
-      <label>Select Station to Test & Rename</label>
-      <select id="editStationSelect"></select>
-
-      <div class="row">
-        <div style="flex: 2;">
-          <label>Station Display Name</label>
-          <input type="text" id="editStationName" />
-        </div>
-        <div>
-          <label>Assigned LED #</label>
-          <input type="number" id="editStationLed" min="0" max="255" />
+      <div class="row" style="justify-content: space-between;">
+        <h2 style="margin: 0;">Master Laser Hole Key (I – XXXIX)</h2>
+        <div style="display:flex; gap:0.4rem;">
+          <button id="resetStorageBtn" type="button" class="mini-btn" style="background:#7f1d1d;">Reset Saved</button>
         </div>
       </div>
 
-      <div class="row">
-        <button id="testStationLedBtn" type="button" disabled>Light Assigned LED</button>
-        <button id="saveStationBtn" type="button" style="background: #2ea043;">Save Station Changes</button>
+      <div style="max-height: 360px; overflow-y: auto; margin-top: 0.5rem; border: 1px solid #2c2c2c; border-radius: 6px;">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th style="width: 68px;">Hole</th>
+              <th>Category</th>
+              <th>Landmark Name</th>
+              <th style="width: 90px; text-align:center;">LED #</th>
+              <th style="width: 120px;">Quick Actions</th>
+            </tr>
+          </thead>
+          <tbody id="landmarkTableBody"></tbody>
+        </table>
       </div>
+    </div>
 
-      <label>Updated SCARBOROUGH_GRAPH Code (Copy to persist permanently)</label>
+    <!-- EXPORT CODE -->
+    <div class="card">
+      <div class="row" style="justify-content: space-between;">
+        <h2 style="margin: 0;">Export Calibrated SCARBOROUGH_GRAPH</h2>
+        <button id="copyGraphBtn" type="button" class="mini-btn" style="background:#2ea043;">Copy Code to Clipboard</button>
+      </div>
       <textarea id="graphExportBox" readonly></textarea>
     </div>
   </div>
@@ -163,6 +211,7 @@
       if (box) box.innerHTML += `<div style="color:#ff6b6b">> SCRIPT ERROR (Line ${line}): ${msg}</div>`;
     };
 
+    const STORAGE_KEY = "scarborough_2077_led_map_v1";
     let port = null;
     let writer = null;
     let loopTimer = null;
@@ -217,7 +266,7 @@
         connectBtn.textContent = "Connected (115200 Baud)";
         connectBtn.disabled = true;
 
-        ["simulateBtn", "prevLedBtn", "nextLedBtn", "jumpLedBtn", "testStationLedBtn"].forEach((id) => {
+        ["simulateBtn", "prevLedBtn", "nextLedBtn", "jumpLedBtn", "nextUnassignedLedBtn", "lightAllMappedBtn"].forEach((id) => {
           document.getElementById(id).disabled = false;
         });
 
@@ -232,91 +281,352 @@
       await writer.write(cmd + "\n");
     }
 
-    // --- 1. CALIBRATED 9-STOP SCARBOROUGH GRAPH ---
-    const SCARBOROUGH_GRAPH = {
-      DON_VALLEY_STATION: {
-        name: "Don Valley Station",
-        led: 31,
-        neighbors: ["SCARBOROUGH_GO", "KENNEDY_STATION"]
+    // --- COMPLETE 39-LANDMARK SCARBOROUGH GRAPH (I - XXXIX) ---
+    // led: null means uncalibrated; set led numbers via Tab 2 or paste exported values here
+    const DEFAULT_SCARBOROUGH_GRAPH = {
+      // Stations (I - XIV)
+      ROUGE_HILL_GO: {
+        hole: "I",
+        category: "Stations",
+        name: "Rouge Hill GO",
+        led: null,
+        neighbors: ["GUILDWOOD_GO", "PORT_UNION_WATERFRONT_PARK", "ROUGE_BEACH_PARK"]
+      },
+      GUILDWOOD_GO: {
+        hole: "II",
+        category: "Stations",
+        name: "Guildwood GO",
+        led: 154,
+        neighbors: ["ROUGE_HILL_GO", "EGLINTON_GO", "GUILD_PARK_AND_GARDENS", "MORNINGSIDE_PARK"]
+      },
+      EGLINTON_GO: {
+        hole: "III",
+        category: "Stations",
+        name: "Eglinton GO",
+        led: null,
+        neighbors: ["GUILDWOOD_GO", "SCARBOROUGH_GO", "CEDARBRAE_MALL", "BLUFFERS_PARK"]
       },
       SCARBOROUGH_GO: {
+        hole: "IV",
+        category: "Stations",
         name: "Scarborough GO",
         led: 54,
-        neighbors: ["DON_VALLEY_STATION", "KENNEDY_STATION"]
+        neighbors: ["EGLINTON_GO", "KENNEDY", "SCARBOROUGH_BLUFFS"]
+      },
+      KENNEDY: {
+        hole: "V",
+        category: "Stations",
+        name: "Kennedy (subway/GO/Line 5)",
+        led: 81,
+        neighbors: ["SCARBOROUGH_GO", "AGINCOURT_GO", "WARDEN_SUBWAY", "IONVIEW_LINE_5", "SCARBOROUGH_CENTRE_TERMINAL"]
       },
       AGINCOURT_GO: {
+        hole: "VI",
+        category: "Stations",
         name: "Agincourt GO",
         led: 32,
-        neighbors: ["KENNEDY_STATION", "SCARBOROUGH_CENTRE_STATION", "PACIFIC_MALL"]
+        neighbors: ["KENNEDY", "MILLIKEN_GO", "AGINCOURT_MALL", "WOODSIDE_SQUARE", "SCARBOROUGH_CENTRE_TERMINAL"]
       },
-      KENNEDY_STATION: {
-        name: "Kennedy Station",
-        led: 81,
-        neighbors: ["DON_VALLEY_STATION", "SCARBOROUGH_GO", "AGINCOURT_GO", "LAWRENCE_RT_STATION", "GUILDWOOD_GO_STATION"]
+      MILLIKEN_GO: {
+        hole: "VII",
+        category: "Stations",
+        name: "Milliken GO",
+        led: null,
+        neighbors: ["AGINCOURT_GO", "MILLIKEN_SQUARE", "MILLIKEN_PARK"]
       },
-      LAWRENCE_RT_STATION: {
-        name: "Lawrence RT Station",
-        led: 82,
-        neighbors: ["KENNEDY_STATION", "SCARBOROUGH_CENTRE_STATION"]
+      VICTORIA_PARK_SUBWAY: {
+        hole: "VIII",
+        category: "Stations",
+        name: "Victoria Park subway",
+        led: null,
+        neighbors: ["WARDEN_SUBWAY", "WARDEN_WOODS_PARK", "PHARMACY_LINE_5"]
       },
-      SCARBOROUGH_CENTRE_STATION: {
-        name: "Scarborough Centre Station",
+      WARDEN_SUBWAY: {
+        hole: "IX",
+        category: "Stations",
+        name: "Warden subway",
+        led: null,
+        neighbors: ["VICTORIA_PARK_SUBWAY", "KENNEDY", "WARDEN_WOODS_PARK", "BIRCHMOUNT_LINE_5"]
+      },
+      IONVIEW_LINE_5: {
+        hole: "X",
+        category: "Stations",
+        name: "Ionview (Line 5)",
+        led: null,
+        neighbors: ["KENNEDY", "BIRCHMOUNT_LINE_5"]
+      },
+      BIRCHMOUNT_LINE_5: {
+        hole: "XI",
+        category: "Stations",
+        name: "Birchmount (Line 5)",
+        led: null,
+        neighbors: ["IONVIEW_LINE_5", "GOLDEN_MILE_LINE_5", "WARDEN_SUBWAY"]
+      },
+      GOLDEN_MILE_LINE_5: {
+        hole: "XII",
+        category: "Stations",
+        name: "Golden Mile (Line 5)",
+        led: null,
+        neighbors: ["BIRCHMOUNT_LINE_5", "HAKIMI_LEBOVIC_LINE_5", "GOLDEN_MILE_MALL"]
+      },
+      HAKIMI_LEBOVIC_LINE_5: {
+        hole: "XIII",
+        category: "Stations",
+        name: "Hakimi Lebovic (Line 5)",
+        led: null,
+        neighbors: ["GOLDEN_MILE_LINE_5", "PHARMACY_LINE_5", "EGLINTON_SQUARE"]
+      },
+      PHARMACY_LINE_5: {
+        hole: "XIV",
+        category: "Stations",
+        name: "Pharmacy (Line 5)",
+        led: null,
+        neighbors: ["HAKIMI_LEBOVIC_LINE_5", "VICTORIA_PARK_SUBWAY", "EGLINTON_SQUARE"]
+      },
+
+      // Transit hubs (XV - XVI)
+      SCARBOROUGH_CENTRE_TERMINAL: {
+        hole: "XV",
+        category: "Transit hubs",
+        name: "Scarborough Centre bus terminal + Albert Campbell Square / Civic Centre",
         led: 95,
-        neighbors: ["LAWRENCE_RT_STATION", "AGINCOURT_GO", "PACIFIC_MALL"]
+        neighbors: ["KENNEDY", "AGINCOURT_GO", "SCARBOROUGH_TOWN_CENTRE", "THOMSON_MEMORIAL_PARK", "UTSC_BUS_TERMINAL"]
       },
-      PACIFIC_MALL: {
-        name: "Pacific Mall (Steeles & Kennedy)",
-        led: 38,
-        neighbors: ["AGINCOURT_GO", "SCARBOROUGH_CENTRE_STATION"]
+      UTSC_BUS_TERMINAL: {
+        hole: "XVI",
+        category: "Transit hubs",
+        name: "UTSC bus terminal",
+        led: null,
+        neighbors: ["SCARBOROUGH_CENTRE_TERMINAL", "MORNINGSIDE_PARK", "COLONEL_DANFORTH_PARK", "MALVERN_TOWN_CENTRE"]
       },
-      GUILDWOOD_GO_STATION: {
-        name: "Guildwood GO Station",
-        led: 154,
-        neighbors: ["KENNEDY_STATION", "MORNINGSIDE_KINGSTON_RD"]
+
+      // Historic malls (XVII - XXV)
+      SCARBOROUGH_TOWN_CENTRE: {
+        hole: "XVII",
+        category: "Historic malls",
+        name: "Scarborough Town Centre",
+        led: null,
+        neighbors: ["SCARBOROUGH_CENTRE_TERMINAL", "AGINCOURT_MALL", "CEDARBRAE_MALL"]
       },
-      MORNINGSIDE_KINGSTON_RD: {
-        name: "Morningside & Kingston Rd",
-        led: 13,
-        neighbors: ["GUILDWOOD_GO_STATION"]
+      CEDARBRAE_MALL: {
+        hole: "XVIII",
+        category: "Historic malls",
+        name: "Cedarbrae Mall",
+        led: null,
+        neighbors: ["EGLINTON_GO", "SCARBOROUGH_TOWN_CENTRE", "THOMSON_MEMORIAL_PARK"]
+      },
+      AGINCOURT_MALL: {
+        hole: "XIX",
+        category: "Historic malls",
+        name: "Agincourt Mall",
+        led: null,
+        neighbors: ["AGINCOURT_GO", "SCARBOROUGH_TOWN_CENTRE", "BRIDLWOOD_MALL", "LAMOREAUX_PARK"]
+      },
+      BRIDLWOOD_MALL: {
+        hole: "XX",
+        category: "Historic malls",
+        name: "Bridlewood Mall",
+        led: null,
+        neighbors: ["AGINCOURT_MALL", "LAMOREAUX_PARK", "WOODSIDE_SQUARE"]
+      },
+      WOODSIDE_SQUARE: {
+        hole: "XXI",
+        category: "Historic malls",
+        name: "Woodside Square",
+        led: null,
+        neighbors: ["AGINCOURT_GO", "BRIDLWOOD_MALL", "MILLIKEN_SQUARE"]
+      },
+      MALVERN_TOWN_CENTRE: {
+        hole: "XXII",
+        category: "Historic malls",
+        name: "Malvern Town Centre",
+        led: null,
+        neighbors: ["UTSC_BUS_TERMINAL", "MILLIKEN_PARK"]
+      },
+      GOLDEN_MILE_MALL: {
+        hole: "XXIII",
+        category: "Historic malls",
+        name: "Golden Mile Mall",
+        led: null,
+        neighbors: ["GOLDEN_MILE_LINE_5", "EGLINTON_SQUARE"]
+      },
+      EGLINTON_SQUARE: {
+        hole: "XXIV",
+        category: "Historic malls",
+        name: "Eglinton Square",
+        led: null,
+        neighbors: ["HAKIMI_LEBOVIC_LINE_5", "PHARMACY_LINE_5", "GOLDEN_MILE_MALL"]
+      },
+      MILLIKEN_SQUARE: {
+        hole: "XXV",
+        category: "Historic malls",
+        name: "Milliken Square",
+        led: null,
+        neighbors: ["MILLIKEN_GO", "WOODSIDE_SQUARE", "MILLIKEN_PARK"]
+      },
+
+      // Parks (XXVI - XXXVII)
+      BLUFFERS_PARK: {
+        hole: "XXVI",
+        category: "Parks",
+        name: "Bluffer's Park",
+        led: null,
+        neighbors: ["EGLINTON_GO", "SCARBOROUGH_BLUFFS"]
+      },
+      SCARBOROUGH_BLUFFS: {
+        hole: "XXVII",
+        category: "Parks",
+        name: "Scarborough Bluffs (Cathedral Bluffs)",
+        led: null,
+        neighbors: ["SCARBOROUGH_GO", "BLUFFERS_PARK", "ROSETTA_MCCLAIN_GARDENS"]
+      },
+      THOMSON_MEMORIAL_PARK: {
+        hole: "XXVIII",
+        category: "Parks",
+        name: "Thomson Memorial Park",
+        led: null,
+        neighbors: ["SCARBOROUGH_CENTRE_TERMINAL", "CEDARBRAE_MALL", "SCARBOROUGH_MUSEUM"]
+      },
+      MORNINGSIDE_PARK: {
+        hole: "XXIX",
+        category: "Parks",
+        name: "Morningside Park",
+        led: null,
+        neighbors: ["GUILDWOOD_GO", "UTSC_BUS_TERMINAL"]
+      },
+      LAMOREAUX_PARK: {
+        hole: "XXX",
+        category: "Parks",
+        name: "L'Amoreaux Park",
+        led: null,
+        neighbors: ["AGINCOURT_MALL", "BRIDLWOOD_MALL"]
+      },
+      MILLIKEN_PARK: {
+        hole: "XXXI",
+        category: "Parks",
+        name: "Milliken Park",
+        led: null,
+        neighbors: ["MILLIKEN_GO", "MILLIKEN_SQUARE", "MALVERN_TOWN_CENTRE"]
+      },
+      GUILD_PARK_AND_GARDENS: {
+        hole: "XXXII",
+        category: "Parks",
+        name: "Guild Park and Gardens + Guild Inn Estate",
+        led: null,
+        neighbors: ["GUILDWOOD_GO"]
+      },
+      ROSETTA_MCCLAIN_GARDENS: {
+        hole: "XXXIII",
+        category: "Parks",
+        name: "Rosetta McClain Gardens",
+        led: null,
+        neighbors: ["SCARBOROUGH_BLUFFS"]
+      },
+      WARDEN_WOODS_PARK: {
+        hole: "XXXIV",
+        category: "Parks",
+        name: "Warden Woods Park",
+        led: null,
+        neighbors: ["VICTORIA_PARK_SUBWAY", "WARDEN_SUBWAY"]
+      },
+      COLONEL_DANFORTH_PARK: {
+        hole: "XXXV",
+        category: "Parks",
+        name: "Colonel Danforth Park",
+        led: null,
+        neighbors: ["UTSC_BUS_TERMINAL", "PORT_UNION_WATERFRONT_PARK"]
+      },
+      PORT_UNION_WATERFRONT_PARK: {
+        hole: "XXXVI",
+        category: "Parks",
+        name: "Port Union Waterfront Park",
+        led: null,
+        neighbors: ["ROUGE_HILL_GO", "COLONEL_DANFORTH_PARK", "ROUGE_BEACH_PARK"]
+      },
+      ROUGE_BEACH_PARK: {
+        hole: "XXXVII",
+        category: "Parks",
+        name: "Rouge Beach Park",
+        led: null,
+        neighbors: ["ROUGE_HILL_GO", "PORT_UNION_WATERFRONT_PARK"]
+      },
+
+      // Tourist destinations (XXXVIII - XXXIX)
+      SCARBOROUGH_MUSEUM: {
+        hole: "XXXVIII",
+        category: "Tourist destinations",
+        name: "Scarborough Museum",
+        led: null,
+        neighbors: ["THOMSON_MEMORIAL_PARK"]
+      },
+      BELL_ESTATE: {
+        hole: "XXXIX",
+        category: "Tourist destinations",
+        name: "Bell Estate",
+        led: null,
+        neighbors: ["SCARBOROUGH_CENTRE_TERMINAL"]
       }
     };
 
-    // --- 2. PERSONALITY DAILY SCHEDULES (MATCHING 9 STATIONS) ---
+    // Load saved calibration from localStorage if present
+    const SCARBOROUGH_GRAPH = structuredClone(DEFAULT_SCARBOROUGH_GRAPH);
+    (function loadSavedCalibration() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        for (const [k, ledVal] of Object.entries(saved)) {
+          if (SCARBOROUGH_GRAPH[k]) SCARBOROUGH_GRAPH[k].led = ledVal;
+        }
+        log("Restored saved LED mappings from browser storage.");
+      } catch (e) {}
+    })();
+
+    function saveCalibrationToStorage() {
+      const map = {};
+      for (const [k, v] of Object.entries(SCARBOROUGH_GRAPH)) {
+        map[k] = v.led;
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+    }
+
+    // --- 2. PERSONALITY DAILY SCHEDULES ---
     const LIFESTYLES = {
       PACIFIC_MALL_FOODIE: {
-        label: "Pacific Mall Foodie & Shopper",
+        label: "Northern Malls & Parks",
         events: [
-          { hour: 10, target: "AGINCOURT_GO",               activity: "Morning coffee near Agincourt GO" },
-          { hour: 12, target: "PACIFIC_MALL",               activity: "Bubble tea & lunch at Pacific Mall" },
-          { hour: 16, target: "SCARBOROUGH_CENTRE_STATION", activity: "Afternoon shopping at STC" },
-          { hour: 20, target: "HOME",                       activity: "Heading home for the night" }
+          { hour: 10, target: "AGINCOURT_GO",    activity: "Morning coffee by Agincourt GO" },
+          { hour: 12, target: "WOODSIDE_SQUARE", activity: "Lunch at Woodside Square" },
+          { hour: 15, target: "MILLIKEN_PARK",   activity: "Afternoon walk in Milliken Park" },
+          { hour: 18, target: "BRIDLWOOD_MALL",  activity: "Evening stop at Bridlewood Mall" },
+          { hour: 21, target: "HOME",            activity: "Heading home for the night" }
         ]
       },
       EAST_COMMUTER: {
-        label: "Lakeshore East Commuter",
+        label: "Lakeshore East & Bluffs",
         events: [
-          { hour: 8,  target: "GUILDWOOD_GO_STATION",       activity: "Morning train to Guildwood GO" },
-          { hour: 12, target: "MORNINGSIDE_KINGSTON_RD",    activity: "Lunch at Morningside & Kingston" },
-          { hour: 17, target: "KENNEDY_STATION",            activity: "Transferring at Kennedy Station" },
-          { hour: 20, target: "HOME",                       activity: "Heading home for the night" }
+          { hour: 8,  target: "GUILDWOOD_GO",  activity: "Morning train to Guildwood GO" },
+          { hour: 12, target: "BLUFFERS_PARK", activity: "Midday walk at Bluffer's Park" },
+          { hour: 16, target: "KENNEDY",       activity: "Transferring at Kennedy Hub" },
+          { hour: 20, target: "HOME",          activity: "Heading home for the night" }
         ]
       },
       CROSSTOWN_RIDER: {
-        label: "Crosstown & RT Rider",
+        label: "Line 5 Eglinton & Civic Core",
         events: [
-          { hour: 8,  target: "DON_VALLEY_STATION",         activity: "Morning shift near Don Valley" },
-          { hour: 13, target: "LAWRENCE_RT_STATION",        activity: "Afternoon stop at Lawrence RT" },
-          { hour: 16, target: "SCARBOROUGH_CENTRE_STATION", activity: "Evening hangout at STC" },
-          { hour: 21, target: "HOME",                       activity: "Riding transit back home" }
+          { hour: 8,  target: "PHARMACY_LINE_5",             activity: "Boarding Line 5 at Pharmacy" },
+          { hour: 12, target: "GOLDEN_MILE_LINE_5",          activity: "Lunch at Golden Mile" },
+          { hour: 16, target: "SCARBOROUGH_CENTRE_TERMINAL", activity: "Civic Centre & STC Plaza" },
+          { hour: 20, target: "HOME",                        activity: "Riding transit back home" }
         ]
       },
       GO_TRAIN_EXPLORER: {
         label: "GO Corridor Explorer",
         events: [
-          { hour: 9,  target: "SCARBOROUGH_GO",             activity: "Morning walk by Scarborough GO" },
-          { hour: 13, target: "AGINCOURT_GO",               activity: "Afternoon trip up to Agincourt GO" },
-          { hour: 17, target: "GUILDWOOD_GO_STATION",       activity: "Sunset stroll by Guildwood GO" },
-          { hour: 20, target: "HOME",                       activity: "Returning home to rest" }
+          { hour: 9,  target: "SCARBOROUGH_GO", activity: "Morning walk by Scarborough GO" },
+          { hour: 13, target: "AGINCOURT_GO",   activity: "Afternoon stop at Agincourt GO" },
+          { hour: 17, target: "MILLIKEN_GO",    activity: "Evening trip up to Milliken GO" },
+          { hour: 20, target: "HOME",           activity: "Returning home to rest" }
         ]
       }
     };
@@ -339,49 +649,182 @@
       tabSimBtn.classList.remove("active");
       calView.classList.remove("hidden");
       simView.classList.add("hidden");
-      updateGraphExportBox();
+      renderCalibrationUI();
     });
 
     function refreshAllStationDropdowns() {
       const homeSel = document.getElementById("homeNode");
       const customSel = document.getElementById("customDestNode");
-      const editSel = document.getElementById("editStationSelect");
+      const activeLandmarkSel = document.getElementById("activeLandmarkSelect");
 
       const prevHome = homeSel.value;
       const prevCustom = customSel.value;
-      const prevEdit = editSel.value;
+      const prevTarget = activeLandmarkSel.value;
 
-      [homeSel, customSel, editSel].forEach((sel) => (sel.innerHTML = ""));
+      [homeSel, customSel, activeLandmarkSel].forEach((sel) => (sel.innerHTML = ""));
 
       const entries = Object.entries(SCARBOROUGH_GRAPH);
       entries.forEach(([key, data], idx) => {
-        const label = `${data.name} (LED #${data.led})`;
+        const ledTag = data.led !== null ? `LED #${data.led}` : "UNMAPPED";
+        const label = `[${data.hole}] ${data.name} (${ledTag})`;
         homeSel.add(new Option(label, key));
         customSel.add(new Option(label, key));
-        editSel.add(new Option(label, key));
+        activeLandmarkSel.add(new Option(label, key));
         if (idx === entries.length - 1 && !prevCustom) customSel.value = key;
       });
 
       if (prevHome && SCARBOROUGH_GRAPH[prevHome]) homeSel.value = prevHome;
       if (prevCustom && SCARBOROUGH_GRAPH[prevCustom]) customSel.value = prevCustom;
-      if (prevEdit && SCARBOROUGH_GRAPH[prevEdit]) editSel.value = prevEdit;
+      if (prevTarget && SCARBOROUGH_GRAPH[prevTarget]) {
+        activeLandmarkSel.value = prevTarget;
+      } else {
+        selectNextUnmappedLandmark();
+      }
 
-      loadSelectedStationForEdit();
       renderRoster();
     }
 
-    // --- CALIBRATION & STATION RENAMER ---
+    function selectNextUnmappedLandmark() {
+      const activeLandmarkSel = document.getElementById("activeLandmarkSelect");
+      const firstUnmapped = Object.entries(SCARBOROUGH_GRAPH).find(([, v]) => v.led === null);
+      if (firstUnmapped) {
+        activeLandmarkSel.value = firstUnmapped[0];
+      }
+    }
+
+    // --- RAPID CALIBRATION ENGINE ---
     async function lightCalibrationLed(idx) {
       if (loopTimer) await stopSimulation();
       currentCalLed = Math.max(0, Math.min(255, idx));
       document.getElementById("calLedBadge").textContent = `LED #${currentCalLed}`;
       document.getElementById("jumpLedInput").value = currentCalLed;
+      document.getElementById("bindBtnLedNum").textContent = currentCalLed;
+      updateCurrentLedOwnerDisplay();
 
       await sendCommand("CLEAR");
       await sendCommand(`${currentCalLed},255,255,255`);
       await sendCommand("SHOW");
       log(`Calibration: Lit LED #${currentCalLed}`);
     }
+
+    function updateCurrentLedOwnerDisplay() {
+      const ownerEntry = Object.entries(SCARBOROUGH_GRAPH).find(([, v]) => v.led === currentCalLed);
+      const ownerEl = document.getElementById("currentLedOwnerText");
+      if (ownerEntry) {
+        ownerEl.textContent = `[${ownerEntry[1].hole}] ${ownerEntry[1].name}`;
+        ownerEl.style.color = "#6ee7b7";
+      } else {
+        ownerEl.textContent = "Unassigned";
+        ownerEl.style.color = "#ffd166";
+      }
+    }
+
+    function assignLedToLandmark(key, ledNumber) {
+      if (!SCARBOROUGH_GRAPH[key]) return;
+      const parsed = ledNumber === null || ledNumber === "" || isNaN(ledNumber)
+        ? null
+        : Math.max(0, Math.min(255, parseInt(ledNumber, 10)));
+
+      // Clear any previous landmark that claimed this exact LED # so duplicates don't collide
+      if (parsed !== null) {
+        for (const [otherKey, otherData] of Object.entries(SCARBOROUGH_GRAPH)) {
+          if (otherKey !== key && otherData.led === parsed) {
+            otherData.led = null;
+          }
+        }
+      }
+
+      SCARBOROUGH_GRAPH[key].led = parsed;
+      saveCalibrationToStorage();
+      renderCalibrationUI();
+      refreshAllStationDropdowns();
+    }
+
+    function renderCalibrationUI() {
+      const tbody = document.getElementById("landmarkTableBody");
+      tbody.innerHTML = "";
+
+      let mappedCount = 0;
+      const entries = Object.entries(SCARBOROUGH_GRAPH);
+
+      entries.forEach(([key, data]) => {
+        if (data.led !== null) mappedCount++;
+        const tr = document.createElement("tr");
+        tr.className = data.led !== null ? "mapped-row" : "unmapped-row";
+
+        tr.innerHTML = `
+          <td><strong>${data.hole}</strong></td>
+          <td>${data.category}</td>
+          <td>${data.name}</td>
+          <td style="text-align:center;">
+            <input type="number" class="led-input-cell" min="0" max="255" placeholder="—"
+              value="${data.led !== null ? data.led : ""}"
+              onchange="window.manualSetLed('${key}', this.value)" />
+          </td>
+          <td>
+            <button type="button" class="mini-btn" style="background:#0078d4;"
+              onclick="window.assignCurrentHere('${key}')">Set #${currentCalLed}</button>
+            <button type="button" class="mini-btn" style="background:#334155;"
+              ${data.led === null ? "disabled" : ""}
+              onclick="window.testSpecificLed(${data.led})">Test</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("calProgressPill").textContent = `${mappedCount} / ${entries.length} Mapped`;
+      updateCurrentLedOwnerDisplay();
+      updateGraphExportBox();
+    }
+
+    window.manualSetLed = function (key, rawVal) {
+      if (rawVal.trim() === "") {
+        assignLedToLandmark(key, null);
+        log(`Cleared LED mapping for ${SCARBOROUGH_GRAPH[key].hole} (${SCARBOROUGH_GRAPH[key].name}).`);
+      } else {
+        assignLedToLandmark(key, parseInt(rawVal, 10));
+        log(`Mapped [${SCARBOROUGH_GRAPH[key].hole}] ${SCARBOROUGH_GRAPH[key].name} → LED #${SCARBOROUGH_GRAPH[key].led}`);
+      }
+    };
+
+    window.assignCurrentHere = function (key) {
+      assignLedToLandmark(key, currentCalLed);
+      log(`Mapped [${SCARBOROUGH_GRAPH[key].hole}] ${SCARBOROUGH_GRAPH[key].name} → LED #${currentCalLed}`);
+    };
+
+    window.testSpecificLed = function (led) {
+      if (led !== null && !isNaN(led)) lightCalibrationLed(led);
+    };
+
+    document.getElementById("bindAndAdvanceBtn").addEventListener("click", () => {
+      const sel = document.getElementById("activeLandmarkSelect");
+      const key = sel.value;
+      if (!key) return;
+
+      assignLedToLandmark(key, currentCalLed);
+      log(`✓ Bound LED #${currentCalLed} → [${SCARBOROUGH_GRAPH[key].hole}] ${SCARBOROUGH_GRAPH[key].name}`);
+
+      // Advance dropdown to next unmapped landmark (or next row)
+      const keys = Object.keys(SCARBOROUGH_GRAPH);
+      const curIdx = keys.indexOf(key);
+      let nextKey = null;
+      for (let offset = 1; offset <= keys.length; offset++) {
+        const candidate = keys[(curIdx + offset) % keys.length];
+        if (SCARBOROUGH_GRAPH[candidate].led === null) {
+          nextKey = candidate;
+          break;
+        }
+      }
+      if (!nextKey) nextKey = keys[(curIdx + 1) % keys.length];
+      sel.value = nextKey;
+    });
+
+    document.getElementById("activeLandmarkSelect").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("bindAndAdvanceBtn").click();
+      }
+    });
 
     document.getElementById("prevLedBtn").addEventListener("click", () => lightCalibrationLed(currentCalLed - 1));
     document.getElementById("nextLedBtn").addEventListener("click", () => lightCalibrationLed(currentCalLed + 1));
@@ -390,50 +833,66 @@
       if (!isNaN(val)) lightCalibrationLed(val);
     });
 
+    document.getElementById("nextUnassignedLedBtn").addEventListener("click", () => {
+      const usedLeds = new Set(Object.values(SCARBOROUGH_GRAPH).map((v) => v.led).filter((x) => x !== null));
+      for (let step = 1; step <= 256; step++) {
+        const candidate = (currentCalLed + step) % 256;
+        if (!usedLeds.has(candidate)) {
+          lightCalibrationLed(candidate);
+          return;
+        }
+      }
+    });
+
+    document.getElementById("lightAllMappedBtn").addEventListener("click", async () => {
+      if (loopTimer) await stopSimulation();
+      await sendCommand("CLEAR");
+      let count = 0;
+      for (const data of Object.values(SCARBOROUGH_GRAPH)) {
+        if (data.led !== null) {
+          await sendCommand(`${data.led},0,220,180`);
+          count++;
+        }
+      }
+      await sendCommand("SHOW");
+      log(`Lit all ${count} mapped laser holes in cyan-green.`);
+    });
+
     document.addEventListener("keydown", (e) => {
       if (!writer || calView.classList.contains("hidden") || document.activeElement.tagName === "INPUT") return;
-      if (e.key === "ArrowRight") lightCalibrationLed(currentCalLed + 1);
-      if (e.key === "ArrowLeft") lightCalibrationLed(currentCalLed - 1);
-    });
-
-    function loadSelectedStationForEdit() {
-      const key = document.getElementById("editStationSelect").value;
-      const station = SCARBOROUGH_GRAPH[key];
-      if (!station) return;
-      document.getElementById("editStationName").value = station.name;
-      document.getElementById("editStationLed").value = station.led;
-    }
-
-    document.getElementById("editStationSelect").addEventListener("change", loadSelectedStationForEdit);
-
-    document.getElementById("testStationLedBtn").addEventListener("click", () => {
-      const led = parseInt(document.getElementById("editStationLed").value, 10);
-      if (!isNaN(led)) lightCalibrationLed(led);
-    });
-
-    document.getElementById("saveStationBtn").addEventListener("click", () => {
-      const key = document.getElementById("editStationSelect").value;
-      const newName = document.getElementById("editStationName").value.trim();
-      const newLed = parseInt(document.getElementById("editStationLed").value, 10);
-
-      if (!newName || isNaN(newLed) || newLed < 0 || newLed > 255) {
-        log("Enter a valid station name and LED number (0-255).", true);
-        return;
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        lightCalibrationLed(currentCalLed + 1);
       }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        lightCalibrationLed(currentCalLed - 1);
+      }
+    });
 
-      SCARBOROUGH_GRAPH[key].name = newName;
-      SCARBOROUGH_GRAPH[key].led = newLed;
+    document.getElementById("resetStorageBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      for (const [k, v] of Object.entries(DEFAULT_SCARBOROUGH_GRAPH)) {
+        SCARBOROUGH_GRAPH[k].led = v.led;
+      }
+      renderCalibrationUI();
       refreshAllStationDropdowns();
-      updateGraphExportBox();
-      log(`Updated ${key}: "${newName}" → LED #${newLed}`);
+      log("Reset LED mappings to default.");
     });
 
     function updateGraphExportBox() {
       const lines = Object.entries(SCARBOROUGH_GRAPH).map(
-        ([k, v]) => `  ${k}: { name: ${JSON.stringify(v.name)}, led: ${v.led}, neighbors: ${JSON.stringify(v.neighbors)} }`
+        ([k, v]) => `  ${k}: { hole: ${JSON.stringify(v.hole)}, category: ${JSON.stringify(v.category)}, name: ${JSON.stringify(v.name)}, led: ${v.led}, neighbors: ${JSON.stringify(v.neighbors)} }`
       );
       document.getElementById("graphExportBox").value = `const SCARBOROUGH_GRAPH = {\n${lines.join(",\n")}\n};`;
     }
+
+    document.getElementById("copyGraphBtn").addEventListener("click", async () => {
+      const box = document.getElementById("graphExportBox");
+      box.select();
+      await navigator.clipboard.writeText(box.value);
+      log("Copied calibrated SCARBOROUGH_GRAPH to clipboard!");
+    });
 
     // --- CHARACTER ROSTER & MULTI-CHARACTER ENGINE ---
     document.getElementById("personality").addEventListener("change", (e) => {
@@ -497,12 +956,13 @@
       }
       rosterList.innerHTML = roster
         .map((c) => {
-          const curStation = SCARBOROUGH_GRAPH[c.currentNode] || { name: c.currentNode, led: "?" };
+          const curStation = SCARBOROUGH_GRAPH[c.currentNode] || { hole: "?", name: c.currentNode, led: null };
           const homeStation = SCARBOROUGH_GRAPH[c.homeKey] || { name: c.homeKey };
+          const ledBadge = curStation.led !== null ? `LED #${curStation.led}` : "Unmapped LED";
           return `
             <div class="roster-item" style="border-left-color: ${c.hexColor};">
               <div class="roster-info">
-                <strong>${c.name}</strong> — <span style="color:#ffd166;">${curStation.name} (LED #${curStation.led})</span>
+                <strong>${c.name}</strong> — <span style="color:#ffd166;">[${curStation.hole}] ${curStation.name} (${ledBadge})</span>
                 <div class="roster-sub">Home: ${homeStation.name} | ${c.label} | <em>${c.currentActivity}</em></div>
               </div>
               <button class="remove-btn" type="button" onclick="removeCharacter(${c.id})">Remove</button>
@@ -604,7 +1064,7 @@
 
             for (let i = 0; i < char.recentHistory.length; i++) {
               const node = SCARBOROUGH_GRAPH[char.recentHistory[i]];
-              if (!node) continue;
+              if (!node || node.led === null) continue;
               const dist = char.recentHistory.length - 1 - i;
               const fade = dist === 0 ? 1.0 : Math.max(0.15, 1 - dist / (trailLen + 1));
 
@@ -647,14 +1107,15 @@
 
     stopBtn.addEventListener("click", stopSimulation);
 
-    // Initialize UI with 3 default Scarborough characters matching the 9-station graph
+    // Initialize UI
     refreshAllStationDropdowns();
-    addCharacter("Maya", "#00b4ff", "DON_VALLEY_STATION", "CROSSTOWN_RIDER");
+    renderCalibrationUI();
+    addCharacter("Maya", "#00b4ff", "KENNEDY", "CROSSTOWN_RIDER");
     addCharacter("Kenji", "#ff4d6d", "AGINCOURT_GO", "PACIFIC_MALL_FOODIE");
     addCharacter("Samira", "#f59e0b", "SCARBOROUGH_GO", "EAST_COMMUTER");
 
     // --- INTERNET REMOTE LISTENER (RECEIVES CHARACTERS FROM remote.html) ---
-    const HOST_ROOM_CODE = "scarborough-map-2026"; // Must match remote.html
+    const HOST_ROOM_CODE = "scarborough-map-2026";
     const remoteClient = mqtt.connect("wss://broker.hivemq.com:8884/mqtt");
 
     remoteClient.on("connect", () => {
@@ -666,7 +1127,20 @@
     remoteClient.on("message", (topic, message) => {
       try {
         const data = JSON.parse(message.toString());
-        addCharacter(data.name, data.color, data.homeKey, data.archetype, data.customDestKey);
+        // Map legacy remote.html station keys gracefully if needed
+        const legacyMap = {
+          KENNEDY_STATION: "KENNEDY",
+          GUILDWOOD_GO_STATION: "GUILDWOOD_GO",
+          SCARBOROUGH_CENTRE_STATION: "SCARBOROUGH_CENTRE_TERMINAL",
+          LAWRENCE_RT_STATION: "IONVIEW_LINE_5",
+          PACIFIC_MALL: "MILLIKEN_SQUARE",
+          MORNINGSIDE_KINGSTON_RD: "MORNINGSIDE_PARK",
+          DON_VALLEY_STATION: "PHARMACY_LINE_5"
+        };
+        const resolvedHome = legacyMap[data.homeKey] || data.homeKey;
+        const resolvedDest = legacyMap[data.customDestKey] || data.customDestKey;
+
+        addCharacter(data.name, data.color, resolvedHome, data.archetype, resolvedDest);
         log(`📱 Remote character arrived: ${data.name} (${data.archetype})!`);
       } catch (e) {
         log("Received invalid remote character packet.", true);
