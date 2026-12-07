@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Scarborough Matrix Calibration Tool</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 2rem auto; background: #121212; color: #f0f0f0; }
+    .card { background: #1e1e1e; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem; border: 1px solid #2c2c2c; }
+    h2 { margin-top: 0; font-size: 1.1rem; }
+    input, button, textarea { width: 100%; padding: 0.65rem; margin-top: 0.4rem; border-radius: 4px; border: 1px solid #333; background: #2a2a2a; color: #fff; box-sizing: border-box; font-size: 0.95rem; }
+    button { background: #0078d4; border: none; font-weight: bold; cursor: pointer; }
+    button:hover:not(:disabled) { background: #0086f0; }
+    button:disabled { background: #3a3a3a; color: #777; cursor: not-allowed; }
+    .row { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.5rem; }
+    .row > * { flex: 1; margin-top: 0; }
+    .led-badge { font-size: 1.5rem; font-weight: bold; text-align: center; color: #4ec9b0; background: #111; padding: 0.55rem; border-radius: 4px; border: 1px solid #333; }
+    textarea { font-family: monospace; font-size: 0.82rem; height: 150px; }
+    #log { font-family: monospace; font-size: 0.85rem; color: #4ec9b0; background: #0d0d0d; padding: 0.75rem; border-radius: 4px; height: 110px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>1. Connect to Arduino</h2>
+    <button id="connectBtn" type="button">Connect to Arduino (115200 Baud)</button>
+  </div>
+
+  <div class="card">
+    <h2>2. Step Through Matrix LEDs (0–255)</h2>
+    <p style="font-size: 0.85rem; color: #bbb; margin-top: 0;">
+      Use <b>← / → Arrow Keys</b> or the buttons below to light up one LED at a time in white.
+    </p>
+    <div class="row">
+      <button id="prevBtn" type="button" disabled>← Prev LED</button>
+      <div class="led-badge" id="ledBadge">LED #0</div>
+      <button id="nextBtn" type="button" disabled>Next LED →</button>
+    </div>
+
+    <div class="row">
+      <input type="number" id="jumpInput" min="0" max="255" value="0" placeholder="0 - 255" />
+      <button id="jumpBtn" type="button" disabled>Light Specific LED</button>
+    </div>
+
+    <div class="row" style="margin-top: 1rem;">
+      <input type="text" id="locName" placeholder="Neighborhood name (e.g., Kennedy Station)" />
+      <button id="saveBtn" type="button" disabled style="background: #2ea043;">Save Location</button>
+    </div>
+
+    <textarea id="jsonOut" readonly placeholder="Saved locations will appear here..."></textarea>
+  </div>
+
+  <div id="log">Ready. Open via Live Server in Chrome/Edge and click Connect...</div>
+
+  <script>
+    let port = null;
+    let writer = null;
+    let currentLed = 0;
+    const mappings = {};
+
+    const connectBtn = document.getElementById("connectBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const jumpBtn = document.getElementById("jumpBtn");
+    const saveBtn = document.getElementById("saveBtn");
+    const ledBadge = document.getElementById("ledBadge");
+    const logBox = document.getElementById("log");
+
+    function log(msg, isErr = false) {
+      const color = isErr ? "#ff6b6b" : "#4ec9b0";
+      logBox.innerHTML += `<div style="color:${color}">> ${msg}</div>`;
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    // Warn immediately if opened via file:// or unsupported browser
+    if (window.location.protocol === "file:") {
+      log("WARNING: Opened via file://. Right-click calibrate.html in VS Code and select 'Open with Live Server'.", true);
+    } else if (!("serial" in navigator)) {
+      log("WARNING: This browser does not support Web Serial. Open this URL in Chrome or Edge.", true);
+    }
+
+    async function sendCmd(cmd) {
+      if (!writer) return;
+      await writer.write(cmd + "\n");
+    }
+
+    async function lightLed(idx) {
+      currentLed = Math.max(0, Math.min(255, idx));
+      ledBadge.textContent = `LED #${currentLed}`;
+      document.getElementById("jumpInput").value = currentLed;
+
+      await sendCmd("CLEAR");
+      await sendCmd(`${currentLed},255,255,255`);
+      await sendCmd("SHOW");
+      log(`Lit LED #${currentLed}`);
+    }
+
+    connectBtn.addEventListener("click", async () => {
+      if (!("serial" in navigator)) {
+        log("ERROR: Web Serial API unavailable. Use Google Chrome or Microsoft Edge on http://localhost.", true);
+        return;
+      }
+
+      try {
+        port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 115200 });
+
+        const encoder = new TextEncoderStream();
+        encoder.readable.pipeTo(port.writable);
+        writer = encoder.writable.getWriter();
+
+        log("Port opened. Waiting 2s for Arduino reboot...");
+        await new Promise((r) => setTimeout(r, 2000));
+
+        connectBtn.textContent = "Connected (115200 Baud)";
+        connectBtn.disabled = true;
+        [prevBtn, nextBtn, jumpBtn, saveBtn].forEach((b) => (b.disabled = false));
+
+        await lightLed(0);
+      } catch (err) {
+        log(`Connection error: ${err.message}`, true);
+      }
+    });
+
+    prevBtn.addEventListener("click", () => lightLed(currentLed - 1));
+    nextBtn.addEventListener("click", () => lightLed(currentLed + 1));
+    jumpBtn.addEventListener("click", () => {
+      const val = parseInt(document.getElementById("jumpInput").value, 10);
+      if (!isNaN(val)) lightLed(val);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!writer || document.activeElement.tagName === "INPUT") return;
+      if (e.key === "ArrowRight") lightLed(currentLed + 1);
+      if (e.key === "ArrowLeft") lightLed(currentLed - 1);
+    });
+
+    saveBtn.addEventListener("click", () => {
+      const name = document.getElementById("locName").value.trim();
+      if (!name) return;
+      const key = name.toUpperCase().replace(/[^A-Z0-9]+/g, "_");
+      mappings[key] = { name, led: currentLed, neighbors: [] };
+      document.getElementById("jsonOut").value = JSON.stringify(mappings, null, 2);
+      document.getElementById("locName").value = "";
+      log(`Saved ${name} → LED #${currentLed}`);
+    });
+  </script>
+</body>
+</html>

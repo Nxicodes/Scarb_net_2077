@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scarborough 2077 — Resident Creator & Gallery View-Book</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    :root {
+      --bg-paper: #f8f6f1;
+      --bg-card: #ffffff;
+      --ink-primary: #1a1e1c;
+      --ink-secondary: #464e4a;
+      --ink-muted: #737c77;
+      --accent-rt-blue: #006699;
+      --accent-bluff-ochre: #b86b35;
+      --accent-ravine-green: #235c3d;
+      --border-gallery: #dfd9ce;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Georgia, "Times New Roman", "Palatino Linotype", serif;
+      max-width: 680px;
+      margin: 0 auto;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      padding: 1.5rem 1.15rem 3.5rem 1.15rem;
+      position: relative;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Faded Transit Map & Photographic Backdrop Layer */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image:
+        linear-gradient(to bottom, rgba(248, 246, 241, 0.89), rgba(248, 246, 241, 0.95)),
+        url("https://images.unsplash.com/photo-1517732306149-e8f829eb588a?auto=format&fit=crop&w=1400&q=60");
+      background-size: cover;
+      background-position: center;
+      filter: sepia(15%) contrast(94%);
+    }
+
+    /* Subtle Architectural Transit Grid Watermark */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: 0.22;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23006699' stroke-width='0.8'%3E%3Cpath d='M0 50 H200 M0 150 H200 M50 0 V200 M150 0 V200' stroke-dasharray='4 4'/%3E%3Cpath d='M0 165 L65 100 H155 L200 55' stroke='%23b86b35' stroke-width='1.2'/%3E%3Ccircle cx='65' cy='100' r='3.5' fill='%23f8f6f1' stroke='%23006699' stroke-width='1.5'/%3E%3Ccircle cx='155' cy='100' r='3.5' fill='%23f8f6f1' stroke='%23006699' stroke-width='1.5'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* Gallery Header & Scarborough Emblem */
+    .gallery-header {
+      text-align: center;
+      margin-bottom: 1.35rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-gallery);
+    }
+
+    .scarborough-crest {
+      width: 100%;
+      max-width: 250px;
+      height: auto;
+      display: block;
+      margin: 0 auto 0.45rem auto;
+    }
+
+    .banner-kicker {
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-bluff-ochre);
+      font-weight: bold;
+    }
+
+    /* Subtle Utility Bar */
+    .utility-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      background: #ffffff;
+      border: 1px solid var(--border-gallery);
+      color: var(--accent-bluff-ochre);
+    }
+
+    .utility-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .pill-btn {
+      padding: 0.45rem 0.9rem;
+      font-size: 0.88rem;
+      background: #ffffff;
+      color: var(--ink-primary);
+      border: 1px solid var(--border-gallery);
+      border-radius: 999px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .pill-btn:hover {
+      border-color: var(--accent-rt-blue);
+      color: var(--accent-rt-blue);
+    }
+
+    /* Collapsible Room Setup Drawer */
+    .room-drawer {
+      background: #fff;
+      border: 1px solid var(--border-gallery);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1rem;
+      font-size: 0.92rem;
+    }
+    .room-drawer label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 0.35rem;
+      color: var(--ink-secondary);
+    }
+    .room-drawer input {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border: 1px solid #c9c0b1;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.95rem;
+    }
+
+    /* Main Gallery Wizard Card */
+    .wizard-card {
+      background: var(--bg-card);
+      padding: 2rem 1.75rem;
+      border-radius: 14px;
+      border: 1px solid var(--border-gallery);
+      box-shadow: 0 12px 36px rgba(26, 30, 28, 0.06);
+    }
+
+    /* Step Progress Header */
+    .progress-wrap {
+      margin-bottom: 1.75rem;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.03em;
+    }
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #ece7dd;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-rt-blue);
+      width: 20%;
+      transition: width 0.3s ease;
+    }
+
+    /* Prompt Typography */
+    .step-pane {
+      animation: fadeSlide 0.25s ease;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .prompt-title {
+      font-size: 1.65rem;
+      font-weight: normal;
+      line-height: 1.28;
+      margin: 0 0 0.55rem 0;
+      color: var(--ink-primary);
+    }
+
+    .prompt-hint {
+      font-size: 1.05rem;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      margin: 0 0 1.5rem 0;
+    }
+
+    /* Large Accessible Inputs */
+    .large-text-input {
+      width: 100%;
+      padding: 1.05rem 1.15rem;
+      font-size: 1.35rem;
+      font-family: Georgia, "Times New Roman", serif;
+      border: 2px solid #cfc8ba;
+      border-radius: 10px;
+      background: #fcfbf8;
+      color: var(--ink-primary);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .large-text-input:focus {
+      outline: none;
+      border-color: var(--accent-rt-blue);
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(0, 102, 153, 0.12);
+    }
+
+    .helper-link-btn {
+      margin-top: 0.85rem;
+      background: transparent;
+      border: none;
+      color: var(--accent-rt-blue);
+      font-family: inherit;
+      font-size: 0.98rem;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 0.3rem 0;
+    }
+
+    /* Large Tap-Friendly Color Swatches */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+      margin-bottom: 1.15rem;
+    }
+    .swatch-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 1rem 1.05rem;
+      border: 2px solid var(--border-gallery);
+      border-radius: 10px;
+      background: #fcfbf8;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      font-size: 1.02rem;
+      color: var(--ink-primary);
+      transition: all 0.16s ease;
+    }
+    .swatch-btn:hover {
+      border-color: #b5ad9e;
+      background: #fff;
+    }
+    .swatch-btn.selected {
+      border-color: var(--accent-rt-blue);
+      background: #f0f7fa;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0, 102, 153, 0.1);
+    }
+    .swatch-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 2px solid rgba(0, 0, 0, 0.12);
+    }
+
+    .custom-color-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.8rem 1rem;
+      border: 1px dashed #c9c0b1;
+      border-radius: 10px;
+      background: #faf8f3;
+      font-size: 0.98rem;
+      color: var(--ink-secondary);
+    }
+    .custom-color-row input[type="color"] {
+      width: 56px;
+      height: 40px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    /* Expandable 2077 Station & Commute Cards */
+    .choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .choice-btn {
+      width: 100%;
+      padding: 1.05rem 1.2rem;
+      border: 2px solid var(--border-gallery);
+      border-radius: 12px;
+      background: #fcfbf8;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      display: block;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .choice-btn:hover:not(.selected) {
+      border-color: #b5ad9e;
+      background: #ffffff;
+    }
+
+    .choice-btn.selected {
+      padding: 1.45rem 1.4rem;
+      border-color: var(--accent-rt-blue);
+      background: #ffffff;
+      transform: scale(1.015);
+      box-shadow: 0 14px 32px rgba(0, 102, 153, 0.15);
+      z-index: 2;
+    }
+
+    .choice-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .choice-title {
+      display: block;
+      font-size: 1.12rem;
+      color: var(--ink-primary);
+      font-weight: bold;
+      transition: font-size 0.25s ease, color 0.25s ease;
+    }
+
+    .choice-btn.selected .choice-title {
+      font-size: 1.32rem;
+      color: var(--accent-rt-blue);
+    }
+
+    .choice-desc {
+      display: block;
+      font-size: 0.94rem;
+      color: var(--ink-secondary);
+      margin-top: 0.25rem;
+      line-height: 1.42;
+    }
+
+    .choice-check {
+      font-size: 1.15rem;
+      color: var(--accent-rt-blue);
+      opacity: 0;
+      font-weight: bold;
+      background: #e6f3f8;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      flex-shrink: 0;
+      transition: opacity 0.2s ease;
+    }
+    .choice-btn.selected .choice-check {
+      opacity: 1;
+    }
+
+    .vision-2077-drawer {
+      display: none;
+      margin-top: 1.1rem;
+      padding-top: 1.05rem;
+      border-top: 1px dashed #d6cfc2;
+      animation: revealVision 0.35s ease forwards;
+    }
+
+    .choice-btn.selected .vision-2077-drawer {
+      display: block;
+    }
+
+    @keyframes revealVision {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .vision-frame {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid #16222f;
+      background: #0b111a;
+      box-shadow: 0 8px 22px rgba(11, 17, 26, 0.24), inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+      position: relative;
+    }
+
+    .vision-frame img,
+    .vision-frame svg {
+      width: 100%;
+      height: 195px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .vision-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(11, 17, 26, 0.86);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.72rem;
+      font-weight: bold;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.28rem 0.6rem;
+      border-radius: 4px;
+      backdrop-filter: blur(4px);
+    }
+
+    .vision-climate-badge {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(20, 45, 34, 0.88);
+      color: #6ee7b7;
+      border: 1px solid rgba(110, 231, 183, 0.45);
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.7rem;
+      padding: 0.24rem 0.55rem;
+      border-radius: 4px;
+    }
+
+    .vision-caption {
+      margin: 0.85rem 0 0 0;
+      font-size: 0.98rem;
+      line-height: 1.55;
+      color: var(--ink-primary);
+      background: #f5f2eb;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      border-left: 3px solid var(--accent-bluff-ochre);
+    }
+
+    .vision-caption strong {
+      color: var(--accent-bluff-ochre);
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    /* Custom Destination Sub-Panel */
+    .sub-select-box {
+      margin-top: 1.15rem;
+      padding: 1.1rem;
+      background: #f4f1ea;
+      border-radius: 10px;
+      border: 1px solid var(--border-gallery);
+    }
+    .sub-select-box label {
+      display: block;
+      font-size: 1rem;
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+    }
+    .sub-select-box select {
+      width: 100%;
+      padding: 0.9rem;
+      font-size: 1.05rem;
+      font-family: inherit;
+      border-radius: 8px;
+      border: 1px solid #bfb6a6;
+      background: #fff;
+    }
+
+    /* Step 5 Summary Review Box */
+    .review-card {
+      background: #faf8f3;
+      border: 1px solid var(--border-gallery);
+      border-radius: 12px;
+      padding: 1.35rem;
+      margin-bottom: 0.5rem;
+    }
+    .review-header {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border-gallery);
+    }
+    .review-orb {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 2px solid rgba(0, 0, 0, 0.15);
+      box-shadow: 0 0 14px rgba(0, 0, 0, 0.12);
+    }
+    .review-name {
+      font-size: 1.35rem;
+      font-weight: bold;
+      margin: 0;
+    }
+    .review-row {
+      margin-bottom: 0.75rem;
+      font-size: 1.05rem;
+      line-height: 1.45;
+    }
+    .review-row:last-child { margin-bottom: 0; }
+    .review-label {
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: block;
+    }
+
+    /* Oversized Wizard Navigation Footer */
+    .wizard-nav {
+      display: flex;
+      gap: 0.85rem;
+      margin-top: 2rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid #ece7dd;
+    }
+
+    .nav-btn {
+      padding: 1.05rem 1.35rem;
+      font-size: 1.12rem;
+      font-family: Georgia, "Times New Roman", serif;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.18s ease;
+    }
+
+    .btn-back {
+      flex: 1;
+      background: #f3efe6;
+      color: var(--ink-primary);
+      border: 1px solid #cfc8ba;
+    }
+    .btn-back:hover { background: #e8e2d5; }
+
+    .btn-next {
+      flex: 2;
+      background: var(--accent-rt-blue);
+      color: #ffffff;
+      border: none;
+    }
+    .btn-next:hover { background: #00527a; }
+
+    .btn-send {
+      flex: 2;
+      background: var(--accent-ravine-green);
+      color: #ffffff;
+      border: none;
+      font-size: 1.16rem;
+    }
+    .btn-send:hover:not(:disabled) { background: #1a472f; }
+    .btn-send:disabled {
+      background: #c5cdc8;
+      color: #6f7973;
+      cursor: not-allowed;
+    }
+
+    .hidden { display: none !important; }
+
+    /* =====================================================================
+       FULL-PAGE MULTI-PAGE VIEW-BOOK (EDITORIAL GALLERY PUBLICATION)
+       ===================================================================== */
+    .vb-fullpage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: var(--bg-paper);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: vbFadeIn 0.28s ease;
+    }
+
+    @keyframes vbFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Subtle archival paper watermark across full-page view-book */
+    .vb-fullpage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      opacity: 0.08;
+      pointer-events: none;
+      background-image: url("https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=1600&q=60");
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* Top Sticky Masthead */
+    .vb-masthead {
+      position: relative;
+      z-index: 2;
+      background: #f3efe6;
+      border-bottom: 1px solid var(--border-gallery);
+      padding: 1rem 1.5rem;
+    }
+
+    .vb-masthead-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .vb-badge {
+      display: inline-block;
+      background: var(--accent-ravine-green);
+      color: #fff;
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      padding: 0.28rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.35rem;
+    }
+
+    .vb-book-title {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: normal;
+      color: var(--ink-primary);
+    }
+
+    .vb-book-sub {
+      margin: 0.2rem 0 0 0;
+      font-size: 0.94rem;
+      color: var(--ink-secondary);
+      font-style: italic;
+    }
+
+    .vb-exit-btn {
+      padding: 0.65rem 1.15rem;
+      background: #ffffff;
+      color: var(--ink-primary);
+      border: 1px solid #c9c0b1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .vb-exit-btn:hover {
+      background: var(--ink-primary);
+      color: #ffffff;
+    }
+
+    /* Page Switcher Bar (Separate Pages) */
+    .vb-page-bar {
+      position: relative;
+      z-index: 2;
+      background: #ebe5d8;
+      border-bottom: 1px solid var(--border-gallery);
+      padding: 0 1.5rem;
+      overflow-x: auto;
+    }
+
+    .vb-page-bar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      gap: 0.25rem;
+    }
+
+    .vb-page-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 0.95rem 1.25rem;
+      font-size: 0.98rem;
+      font-family: inherit;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .vb-page-tab:hover {
+      color: var(--ink-primary);
+      background: rgba(255, 255, 255, 0.45);
+    }
+    .vb-page-tab.active {
+      color: var(--accent-rt-blue);
+      font-weight: bold;
+      border-bottom-color: var(--accent-rt-blue);
+      background: var(--bg-paper);
+    }
+
+    /* Scrollable Full-Page Canvas */
+    .vb-scroll-canvas {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      overflow-y: auto;
+      padding: 2.25rem 1.5rem 4rem 1.5rem;
+    }
+
+    .vb-page-sheet {
+      max-width: 940px;
+      margin: 0 auto;
+      animation: fadeSlide 0.28s ease;
+    }
+
+    .vb-page-kicker {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent-bluff-ochre);
+      font-weight: bold;
+      margin-bottom: 0.45rem;
+    }
+
+    .vb-page-heading {
+      font-size: 2.15rem;
+      font-weight: normal;
+      color: var(--ink-primary);
+      margin: 0 0 0.75rem 0;
+      line-height: 1.22;
+    }
+
+    .vb-page-lead {
+      font-size: 1.15rem;
+      line-height: 1.72;
+      color: var(--ink-secondary);
+      margin: 0 0 2rem 0;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border-gallery);
+    }
+
+    /* Page 1: Expansive Side-by-Side Research Essays */
+    .research-article {
+      display: flex;
+      gap: 2rem;
+      align-items: flex-start;
+      margin-bottom: 2.25rem;
+      background: #ffffff;
+      padding: 1.6rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-gallery);
+      box-shadow: 0 6px 20px rgba(26, 30, 28, 0.04);
+    }
+    .research-article.reverse {
+      flex-direction: row-reverse;
+    }
+
+    .research-media-col {
+      flex: 0 0 340px;
+    }
+
+    .research-media-col img {
+      width: 100%;
+      height: 235px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border-gallery);
+      display: block;
+      background: #eae4d7;
+    }
+
+    .research-fig-caption {
+      margin-top: 0.55rem;
+      font-size: 0.84rem;
+      font-style: italic;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .research-prose-col {
+      flex: 1;
+    }
+
+    .research-prose-col h3 {
+      margin: 0 0 0.75rem 0;
+      font-size: 1.4rem;
+      font-weight: normal;
+      color: var(--accent-rt-blue);
+    }
+
+    .research-prose-col p {
+      margin: 0 0 1rem 0;
+      font-size: 1.04rem;
+      line-height: 1.75;
+      color: var(--ink-primary);
+    }
+    .research-prose-col p:last-child {
+      margin-bottom: 0;
+    }
+
+    .editorial-pullquote {
+      margin: 2rem 0;
+      padding: 1.4rem 1.75rem;
+      background: #f3efe6;
+      border-left: 4px solid var(--accent-bluff-ochre);
+      border-radius: 0 10px 10px 0;
+      font-size: 1.2rem;
+      font-style: italic;
+      line-height: 1.65;
+      color: var(--ink-primary);
+    }
+
+    /* Page 2: Detailed Creation Process Chapters */
+    .process-chapter {
+      background: #ffffff;
+      border: 1px solid var(--border-gallery);
+      border-radius: 12px;
+      padding: 1.75rem;
+      margin-bottom: 1.65rem;
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-start;
+      box-shadow: 0 6px 20px rgba(26, 30, 28, 0.04);
+    }
+
+    .chapter-numeral {
+      font-size: 1.8rem;
+      color: var(--accent-bluff-ochre);
+      font-weight: bold;
+      min-width: 48px;
+      padding-top: 0.1rem;
+    }
+
+    .chapter-body {
+      flex: 1;
+    }
+
+    .chapter-body h3 {
+      margin: 0 0 0.6rem 0;
+      font-size: 1.38rem;
+      font-weight: normal;
+      color: var(--ink-primary);
+    }
+
+    .chapter-body p {
+      margin: 0 0 0.9rem 0;
+      font-size: 1.03rem;
+      line-height: 1.72;
+      color: var(--ink-secondary);
+    }
+
+    .chapter-tech-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.85rem;
+    }
+
+    .tech-chip {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.8rem;
+      background: #f3efe6;
+      color: var(--accent-rt-blue);
+      border: 1px solid var(--border-gallery);
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+    }
+
+    /* Page 3: Future Hopes & Dreams Essays */
+    .hopes-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.65rem;
+    }
+
+    .hope-essay-card {
+      background: #ffffff;
+      border: 1px solid var(--border-gallery);
+      border-top: 4px solid var(--accent-ravine-green);
+      border-radius: 12px;
+      padding: 1.85rem;
+      box-shadow: 0 6px 20px rgba(26, 30, 28, 0.04);
+    }
+
+    .hope-essay-card h3 {
+      margin: 0 0 0.75rem 0;
+      font-size: 1.42rem;
+      font-weight: normal;
+      color: var(--accent-ravine-green);
+    }
+
+    .hope-essay-card p {
+      margin: 0 0 1rem 0;
+      font-size: 1.04rem;
+      line-height: 1.75;
+      color: var(--ink-primary);
+    }
+    .hope-essay-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Page 4: Credits & Colophon */
+    .colophon-card {
+      background: #ffffff;
+      border: 1px solid var(--border-gallery);
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .colophon-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .colophon-list li {
+      padding: 1.1rem 0;
+      border-bottom: 1px solid #ebe5d8;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 1.06rem;
+    }
+    .colophon-list li:last-child { border-bottom: none; }
+
+    .colophon-role {
+      color: var(--accent-rt-blue);
+      font-weight: bold;
+    }
+
+    .colophon-detail {
+      color: var(--ink-primary);
+      text-align: right;
+    }
+
+    /* Sticky Bottom Book Pager */
+    .vb-bottom-pager {
+      position: relative;
+      z-index: 2;
+      background: #f3efe6;
+      border-top: 1px solid var(--border-gallery);
+      padding: 0.95rem 1.5rem;
+    }
+
+    .vb-pager-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .pager-group {
+      display: flex;
+      gap: 0.65rem;
+    }
+
+    .pager-btn {
+      padding: 0.75rem 1.2rem;
+      font-size: 0.98rem;
+      font-family: inherit;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid #c9c0b1;
+      background: #ffffff;
+      color: var(--ink-primary);
+      transition: all 0.16s ease;
+    }
+    .pager-btn:hover:not(:disabled) {
+      border-color: var(--accent-rt-blue);
+      color: var(--accent-rt-blue);
+    }
+    .pager-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .pager-btn-primary {
+      background: var(--accent-rt-blue);
+      color: #ffffff;
+      border-color: var(--accent-rt-blue);
+    }
+    .pager-btn-primary:hover {
+      background: #00527a;
+      color: #ffffff;
+    }
+
+    @media (max-width: 760px) {
+      .research-article, .research-article.reverse {
+        flex-direction: column;
+      }
+      .research-media-col {
+        width: 100%;
+        flex: none;
+      }
+      .research-media-col img {
+        height: 210px;
+      }
+      .process-chapter {
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .vb-page-heading {
+        font-size: 1.7rem;
+      }
+      .colophon-detail {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .wizard-card { padding: 1.5rem 1.15rem; }
+      .prompt-title { font-size: 1.42rem; }
+      .swatch-grid { grid-template-columns: 1fr; }
+      .vision-frame img, .vision-frame svg { height: 165px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SCARBOROUGH ICONOGRAPHY GALLERY HEADER -->
+  <header class="gallery-header">
+    <svg class="scarborough-crest" viewBox="0 0 320 78" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Scarborough Bluffs and Elevated Transit Emblem">
+      <circle cx="248" cy="24" r="13" fill="#e9c46a" fill-opacity="0.45" />
+      <path d="M18 56 L46 22 L64 34 L86 14 L112 36 L132 26 L156 56 Z" fill="#b86b35" fill-opacity="0.22" stroke="#b86b35" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M12 46 H295" stroke="#006699" stroke-width="2" stroke-linecap="round"/>
+      <path d="M45 46 V58 M95 46 V58 M145 46 V58 M195 46 V58 M245 46 V58" stroke="#006699" stroke-width="1.5"/>
+      <rect x="168" y="34" width="54" height="10" rx="3" fill="#006699"/>
+      <rect x="174" y="36.5" width="8" height="4" rx="1" fill="#f8f6f1"/>
+      <rect x="186" y="36.5" width="8" height="4" rx="1" fill="#f8f6f1"/>
+      <rect x="198" y="36.5" width="8" height="4" rx="1" fill="#f8f6f1"/>
+      <rect x="210" y="36.5" width="7" height="4" rx="1" fill="#f8f6f1"/>
+      <path d="M24 64 Q54 59 84 64 T144 64 T204 64 T264 64 T302 64" stroke="#235c3d" stroke-width="1.5" fill="none"/>
+      <path d="M44 71 Q74 67 104 71 T164 71 T224 71 T284 71" stroke="#006699" stroke-width="1.1" stroke-opacity="0.6" fill="none"/>
+    </svg>
+    <div class="banner-kicker">Scarborough 2077 • Interactive Transit Exhibition</div>
+  </header>
+
+  <!-- CLEAN GALLERY UTILITY BAR -->
+  <div class="utility-bar">
+    <div id="connStatus" class="status-pill">Connecting to Map...</div>
+    <div class="utility-actions">
+      <button id="openBookBtn" type="button" class="pill-btn">📖 Open View-Book</button>
+      <button id="toggleRoomBtn" type="button" class="pill-btn" title="Gallery Room Settings">⚙ Room</button>
+    </div>
+  </div>
+
+  <!-- COLLAPSIBLE ROOM CODE SETTING -->
+  <div id="roomDrawer" class="room-drawer hidden">
+    <label for="roomCode">Exhibition Room Code (Must match Host Map)</label>
+    <input type="text" id="roomCode" value="scarborough-map-2026" />
+  </div>
+
+  <!-- STEP-BY-STEP ONE-PROMPT-AT-A-TIME WIZARD -->
+  <main class="wizard-card">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="stepCounterText">Step 1 of 5</span>
+        <span id="stepCategoryText">1. Name</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- STEP 1: CHARACTER NAME -->
+    <section id="step1" class="step-pane">
+      <h1 class="prompt-title">What is your resident’s name?</h1>
+      <p class="prompt-hint">
+        Give your commuter a name. They will appear as a moving light travelling across the Scarborough map.
+      </p>
+      <input type="text" id="charName" class="large-text-input" placeholder="Type a name (e.g., Tariq)" maxlength="20" autocomplete="off" />
+      <button type="button" id="randomNameBtn" class="helper-link-btn">Need inspiration? Pick a random name</button>
+    </section>
+
+    <!-- STEP 2: FIBRE-OPTIC COLOR -->
+    <section id="step2" class="step-pane hidden">
+      <h1 class="prompt-title">Choose a light colour for <span class="dynamicName">your resident</span></h1>
+      <p class="prompt-hint">
+        Tap a colour below so you can easily follow their path across the fibre-optic map.
+      </p>
+
+      <div class="swatch-grid" id="swatchGrid">
+        <button type="button" class="swatch-btn selected" data-color="#006699">
+          <span class="swatch-dot" style="background: #006699;"></span>
+          <span>Line 3 RT Blue</span>
+        </button>
+        <button type="button" class="swatch-btn" data-color="#16a34a">
+          <span class="swatch-dot" style="background: #16a34a;"></span>
+          <span>Ravine Emerald</span>
+        </button>
+        <button type="button" class="swatch-btn" data-color="#ea580c">
+          <span class="swatch-dot" style="background: #ea580c;"></span>
+          <span>Bluffs Amber</span>
+        </button>
+        <button type="button" class="swatch-btn" data-color="#9333ea">
+          <span class="swatch-dot" style="background: #9333ea;"></span>
+          <span>Twilight Violet</span>
+        </button>
+        <button type="button" class="swatch-btn" data-color="#e11d48">
+          <span class="swatch-dot" style="background: #e11d48;"></span>
+          <span>Crimson Beacon</span>
+        </button>
+        <button type="button" class="swatch-btn" data-color="#eab308">
+          <span class="swatch-dot" style="background: #eab308;"></span>
+          <span>Morning Gold</span>
+        </button>
+      </div>
+
+      <div class="custom-color-row">
+        <span>Or choose any custom colour:</span>
+        <input type="color" id="charColor" value="#006699" aria-label="Custom light colour" />
+      </div>
+    </section>
+
+    <!-- STEP 3: HOME STATION (EXPANDS TO SHOW 2077 VISION) -->
+    <section id="step3" class="step-pane hidden">
+      <h1 class="prompt-title">Where does <span class="dynamicName">your resident</span> start their day?</h1>
+      <p class="prompt-hint">
+        Tap any Scarborough station below to see how it has adapted to the climate of 2077.
+      </p>
+      <div class="choice-list" id="homeStationList"></div>
+    </section>
+
+    <!-- STEP 4: DAILY COMMUTE METHOD (EXPANDS TO SHOW 2077 VISION) -->
+    <section id="step4" class="step-pane hidden">
+      <h1 class="prompt-title">How does <span class="dynamicName">your resident</span> commute?</h1>
+      <p class="prompt-hint">
+        Tap a transit route to preview its 2077 climate-resilient corridor.
+      </p>
+      <div class="choice-list" id="lifestyleList"></div>
+
+      <div id="customDestWrapper" class="sub-select-box hidden">
+        <label for="customDestNode">Where do they travel to and from?</label>
+        <select id="customDestNode"></select>
+      </div>
+    </section>
+
+    <!-- STEP 5: REVIEW & SEND -->
+    <section id="step5" class="step-pane hidden">
+      <h1 class="prompt-title">Ready to join Scarborough 2077?</h1>
+      <p class="prompt-hint">
+        Review your resident below, then tap the green button to send them onto the live model.
+      </p>
+
+      <div class="review-card">
+        <div class="review-header">
+          <div id="reviewOrb" class="review-orb" style="background: #006699;"></div>
+          <div>
+            <p id="reviewName" class="review-name">Resident</p>
+            <span style="font-size: 0.9rem; color: var(--ink-secondary);">Fibre-Optic Commuter</span>
+          </div>
+        </div>
+
+        <div class="review-row">
+          <span class="review-label">Starting Station (2077)</span>
+          <strong id="reviewHome">Kennedy Station</strong>
+        </div>
+
+        <div class="review-row">
+          <span class="review-label">Daily Commute Corridor</span>
+          <strong id="reviewLifestyle">Pacific Mall Foodie &amp; Shopper</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- NAVIGATION CONTROLS -->
+    <div class="wizard-nav">
+      <button type="button" id="prevStepBtn" class="nav-btn btn-back hidden">← Back</button>
+      <button type="button" id="nextStepBtn" class="nav-btn btn-next">Next Step →</button>
+      <button type="button" id="sendCharBtn" class="nav-btn btn-send hidden" disabled>Send Character to Map ✨</button>
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       FULL-PAGE MULTI-PAGE EXHIBITION VIEW-BOOK
+       ========================================================================= -->
+  <div id="viewBookFullPage" class="vb-fullpage hidden" role="dialog" aria-modal="true" aria-labelledby="vbMastheadTitle">
+
+    <!-- Sticky Publication Masthead -->
+    <header class="vb-masthead">
+      <div class="vb-masthead-inner">
+        <div>
+          <span id="vbLiveBadge" class="vb-badge">Resident Sent to Scarborough 2077</span>
+          <h2 id="vbMastheadTitle" class="vb-book-title">Scarborough 2077: Transit, Light &amp; Civic Memory</h2>
+          <p id="vbLiveSub" class="vb-book-sub">Exhibition View-Book • Research, Fabrication &amp; Speculative Urbanism</p>
+        </div>
+        <button id="exitViewBookTop" type="button" class="vb-exit-btn">✕ Back to Resident Creator</button>
+      </div>
+    </header>
+
+    <!-- Separate Page Navigation Tabs -->
+    <nav class="vb-page-bar" aria-label="View-Book Pages">
+      <div class="vb-page-bar-inner">
+        <button type="button" class="vb-page-tab active" data-page-index="0">Page 1: Research &amp; Context</button>
+        <button type="button" class="vb-page-tab" data-page-index="1">Page 2: Creation Process</button>
+        <button type="button" class="vb-page-tab" data-page-index="2">Page 3: Future Hopes &amp; Dreams</button>
+        <button type="button" class="vb-page-tab" data-page-index="3">Page 4: Credits</button>
+      </div>
+    </nav>
+
+    <!-- Full-Page Scrollable Reading Canvas -->
+    <div id="vbScrollCanvas" class="vb-scroll-canvas">
+
+      <!-- ==================== PAGE 1: RESEARCH & CONTEXT ==================== -->
+      <article class="vb-page-sheet" data-page-sheet="0">
+        <div class="vb-page-kicker">Chapter I • Field Research &amp; Historical Grounding</div>
+        <h1 class="vb-page-heading">Transit Memory &amp; Spatial Equity in Scarborough</h1>
+        <p class="vb-page-lead">
+          Before designing a single laser-cut street or fibre-optic line, this project began by listening to Scarborough’s transit history—examining how infrastructure shapes dignity, daily rhythm, and belonging across Toronto’s east end.
+        </p>
+
+        <!-- Research Block 1 (Image Left + Long-Form Paragraphs Right) -->
+        <section class="research-article">
+          <div class="research-media-col">
+            <!-- Swap src with your own archival photo, e.g., "images/line3-srt.jpg" -->
+            <img src="https://images.unsplash.com/photo-1517732306149-e8f829eb588a?auto=format&fit=crop&w=900&q=80" alt="Elevated Line 3 Scarborough RT Guideway" />
+            <div class="research-fig-caption">
+              Fig 1.1 — Elevated transit guideways along the former Line 3 SRT alignment between Kennedy and McCowan.
+            </div>
+          </div>
+          <div class="research-prose-col">
+            <h3>1. The Legacy of Line 3 (Scarborough RT)</h3>
+            <p>
+              For nearly four decades, the elevated blue Line 3 trains connected Kennedy Station through Lawrence East, Ellesmere, Midland, Scarborough Centre, and McCowan. Elevated high above industrial corridors and residential neighbourhoods, the RT offered a distinctive panoramic view of Scarborough’s skyline and ravines.
+            </p>
+            <p>
+              Following its decommissioning and the transition toward the Scarborough Busway and deep-bore Line 2 Subway Extension, thousands of daily riders experienced lengthened transfers and crowded shuttle platforms. Studying this transition revealed how deeply elevated transit infrastructure shaped east-end identity—and why future transit must honour both speed and community memory.
+            </p>
+          </div>
+        </section>
+
+        <blockquote class="editorial-pullquote">
+          “Efficient transit isn’t only measured in minutes saved—it is measured in whether an elder, a parent with a stroller, or a wheelchair user can board in peace without fighting for space.”
+        </blockquote>
+
+        <!-- Research Block 2 (Image Right + Long-Form Paragraphs Left) -->
+        <section class="research-article reverse">
+          <div class="research-media-col">
+            <img src="https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=900&q=80" alt="Regional rail and bus transfer corridors" />
+            <div class="research-fig-caption">
+              Fig 1.2 — Peak-hour multimodal transfers connecting regional GO corridors with local arterial bus routes.
+            </div>
+          </div>
+          <div class="research-prose-col">
+            <h3>2. Overcrowding, Accessibility &amp; Shared Civic Space</h3>
+            <p>
+              Field observations along Kingston Road, Morningside Avenue, Lawrence East, and Steeles highlighted how mixed-traffic congestion and narrow boarding zones disproportionately affect disabled commuters, shift workers, and students travelling between campuses like UTSC and Centennial College.
+            </p>
+            <p>
+              When dedicated transit lanes, level-boarding platforms, and generous priority bays are absent, physical friction builds inside every vehicle. By simulating individual residents moving across a calibrated network, this installation visualizes how thoughtful routing distributes capacity and restores calm to shared public space.
+            </p>
+          </div>
+        </section>
+
+        <!-- Research Block 3 (Image Left + Long-Form Paragraphs Right) -->
+        <section class="research-article">
+          <div class="research-media-col">
+            <img src="https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?auto=format&fit=crop&w=900&q=80" alt="Scarborough community hubs and neighbourhoods" />
+            <div class="research-fig-caption">
+              Fig 1.3 — Cultural gathering hubs from Pacific Mall and Agincourt GO down to Guildwood and the Bluffs.
+            </div>
+          </div>
+          <div class="research-prose-col">
+            <h3>3. Cultural Anchors &amp; Neighbourhood Flows</h3>
+            <p>
+              Scarborough is a polycentric city within a city—its daily movement patterns revolve around beloved community anchors rather than a single downtown core. From food courts at Pacific Mall and civic plazas at Scarborough Town Centre to coastal trails near Guildwood GO, each neighbourhood carries its own tempo.
+            </p>
+            <p>
+              Every commuter archetype in the interactive creator reflects real journeys observed across these nine calibrated hubs, linking food, education, work, and home into a living tapestry of light.
+            </p>
+          </div>
+        </section>
+      </article>
+
+      <!-- ==================== PAGE 2: CREATION PROCESS ==================== -->
+      <article class="vb-page-sheet hidden" data-page-sheet="1">
+        <div class="vb-page-kicker">Chapter II • Material Craft &amp; Systems Engineering</div>
+        <h1 class="vb-page-heading">How Scarborough 2077 Was Built</h1>
+        <p class="vb-page-lead">
+          Combining tactile physical fabrication—laser-cut acrylic planes and hand-threaded optical fibres—with real-time web networking to turn abstract transit data into a warm, human-scaled sculpture.
+        </p>
+
+        <div class="process-chapter">
+          <div class="chapter-numeral">01</div>
+          <div class="chapter-body">
+            <h3>Vector Cartography &amp; Multi-Layered Laser-Cut Acrylic</h3>
+            <p>
+              Custom geographic vector files of Scarborough’s rail corridors, ravines (Highland Creek and the Don Valley), and arterial avenues were drafted and precision laser-cut into stacked acrylic sheets. Separating subterranean tunnels, at-grade busways, and elevated guideways onto distinct physical planes gives the map sculptural depth and allows edge-lit engravings to glow softly.
+            </p>
+            <p>
+              Registration holes were micro-drilled directly at each of the nine key transit hubs so light conduits could rise cleanly through the map layers without obscuring the etched street grid.
+            </p>
+            <div class="chapter-tech-tags">
+              <span class="tech-chip">Adobe Illustrator / Vector GIS</span>
+              <span class="tech-chip">Laser-Cut Clear &amp; Frosted Acrylic</span>
+              <span class="tech-chip">Layered Topographic Stack</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="process-chapter">
+          <div class="chapter-numeral">02</div>
+          <div class="chapter-body">
+            <h3>Hand-Woven Fibre-Optic Light Loom</h3>
+            <p>
+              To bring movement to the model without bulky wires crossing the landscape, individual optical fibres were hand-threaded beneath the base and anchored to a 16×16 WS2812B addressable LED matrix. Each station node receives light piped directly from its dedicated LED index, turning digital color values into crisp pinpoints of glow on the surface.
+            </p>
+            <p>
+              When multiple visitors add residents simultaneously, overlapping routes blend their RGB light values in real time—visually revealing where transit corridors converge and share demand.
+            </p>
+            <div class="chapter-tech-tags">
+              <span class="tech-chip">End-Glow Optical Fibres</span>
+              <span class="tech-chip">WS2812B 16×16 Matrix</span>
+              <span class="tech-chip">Custom Light Manifold</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="process-chapter">
+          <div class="chapter-numeral">03</div>
+          <div class="chapter-body">
+            <h3>Web Serial Calibration &amp; Graph Pathfinding Engine</h3>
+            <p>
+              Because hand-wired optical fibres map to non-sequential LED indices on the matrix, a dedicated browser-based calibration suite was built using the Web Serial API (at 115200 baud). Each physical fibre was illuminated one-by-one and bound to its corresponding station node in <code>SCARBOROUGH_GRAPH</code>.
+            </p>
+            <p>
+              During the daily simulation loop, a breadth-first search (BFS) pathfinding algorithm calculates realistic multi-stop journeys between stations, advancing residents every 15 simulated minutes with fading breadcrumb trails.
+            </p>
+            <div class="chapter-tech-tags">
+              <span class="tech-chip">Web Serial API (115200 Baud)</span>
+              <span class="tech-chip">Arduino Matrix Firmware</span>
+              <span class="tech-chip">BFS Graph Pathfinding</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="process-chapter">
+          <div class="chapter-numeral">04</div>
+          <div class="chapter-body">
+            <h3>Participatory Cloud Bridge (MQTT Remote Spawning)</h3>
+            <p>
+              Rather than keeping the sculpture locked behind glass, this mobile web app connects visitors directly to the installation over secure MQTT WebSockets. When you design a resident and tap send, a lightweight JSON packet travels to the gallery host computer and immediately spawns your commuter onto the physical Scarborough map.
+            </p>
+            <div class="chapter-tech-tags">
+              <span class="tech-chip">MQTT over WSS</span>
+              <span class="tech-chip">Zero-Install Mobile Web UI</span>
+              <span class="tech-chip">Live Multi-User Sync</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ==================== PAGE 3: FUTURE HOPES & DREAMS ==================== -->
+      <article class="vb-page-sheet hidden" data-page-sheet="2">
+        <div class="vb-page-kicker">Chapter III • Speculative Urbanism &amp; Collective Care</div>
+        <h1 class="vb-page-heading">Future Hopes &amp; Dreams for Scarborough 2077</h1>
+        <p class="vb-page-lead">
+          Too often, visions of the future lean toward cold, dystopian surveillance. Scarborough 2077 proposes the opposite: a climate-resilient, regenerative city where technology serves public joy, ecological healing, and universal access.
+        </p>
+
+        <div class="hopes-stack">
+          <section class="hope-essay-card">
+            <h3>I. Peaceful, Dignified &amp; Barrier-Free Mobility</h3>
+            <p>
+              In 2077, accessibility is never an afterthought or a mechanical ramp struggling against a snowbank. Every station across Scarborough features zero-step level boarding, redundant high-speed elevators, wide tactile pathways, and spacious priority bays inside every vehicle.
+            </p>
+            <p>
+              Disabled riders, elders, parents with strollers, and fatigued shift workers move through the network with calm predictability—supported by dynamic fleet dispatch that expands capacity before platforms ever become overcrowded.
+            </p>
+          </section>
+
+          <section class="hope-essay-card">
+            <h3>II. A Truly Connected East-End Transit Web</h3>
+            <p>
+              We dream of a Scarborough where travelling from Malvern to the waterfront, or from UTSC and Centennial College to Agincourt and Kennedy, requires no exhausting three-bus transfers. Dedicated rapid transit corridors, frequent regional rail integration, and sheltered climate-adapted hubs tie every neighbourhood together as equals.
+            </p>
+          </section>
+
+          <section class="hope-essay-card">
+            <h3>III. Living Green Skyways &amp; Ravine Stewardship</h3>
+            <p>
+              As Lake Ontario faces fiercer storms and warmer summers, Scarborough’s greatest asset is its natural geography—from the Bluffs to Highland Creek and the Rouge National Urban Park. Future transit corridors in 2077 double as ecological infrastructure: solar-canopy viaducts, stormwater-filtering bioswales, and elevated pedestrian greenways that let forests and wildlife flourish untouched beneath clean, quiet transit pods.
+            </p>
+          </section>
+        </div>
+      </article>
+
+      <!-- ==================== PAGE 4: CREDITS ==================== -->
+      <article class="vb-page-sheet hidden" data-page-sheet="3">
+        <div class="vb-page-kicker">Chapter IV • Colophon &amp; Acknowledgments</div>
+        <h1 class="vb-page-heading">Credits &amp; Community Acknowledgments</h1>
+        <p class="vb-page-lead">
+          Scarborough 2077 is a collaborative bridge between creative technology, tactile craft, and community storytelling in the Greater Toronto Area.
+        </p>
+
+        <div class="colophon-card">
+          <ul class="colophon-list">
+            <li>
+              <span class="colophon-role">Artist, Designer &amp; Creative Technologist</span>
+              <span class="colophon-detail">Nai Kwesi Xun</span>
+            </li>
+            <li>
+              <span class="colophon-role">Physical Sculpture &amp; Fabrication</span>
+              <span class="colophon-detail">Laser-Cut Acrylic Stack, Optical Fibre Loom &amp; Custom Enclosure</span>
+            </li>
+            <li>
+              <span class="colophon-role">Embedded Hardware &amp; Electronics</span>
+              <span class="colophon-detail">Arduino Microcontroller &amp; WS2812B 16×16 Addressable LED Matrix</span>
+            </li>
+            <li>
+              <span class="colophon-role">Interactive Software &amp; Networking</span>
+              <span class="colophon-detail">HTML5 / CSS3 / JavaScript, Web Serial API &amp; HiveMQ MQTT</span>
+            </li>
+            <li>
+              <span class="colophon-role">Speculative Visuals &amp; Cartography</span>
+              <span class="colophon-detail">Scarborough Transit Network &amp; 2077 Climate-Adapted Concept Scenes</span>
+            </li>
+          </ul>
+        </div>
+
+        <blockquote class="editorial-pullquote">
+          Special thanks to the Scarborough transit riders, youth builders, educators, and community members whose daily journeys and stories inspired this work.
+        </blockquote>
+      </article>
+
+    </div>
+
+    <!-- Sticky Bottom Book Page Controls -->
+    <footer class="vb-bottom-pager">
+      <div class="vb-pager-inner">
+        <div class="pager-group">
+          <button type="button" id="vbPrevPageBtn" class="pager-btn">← Previous Page</button>
+          <button type="button" id="vbNextPageBtn" class="pager-btn pager-btn-primary">Next Page →</button>
+        </div>
+        <button type="button" id="exitViewBookBottom" class="pager-btn">Create Another Resident</button>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    // --- BESPOKE 2077 CYBERPUNK CLIMATE-ADAPTED SCARBOROUGH ARTWORK GENERATOR ---
+    function build2077SceneArt(sceneType, accentHex, secondaryHex) {
+      const scenes = {
+        KENNEDY_2077: `
+          <svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="skyK" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#07131f"/><stop offset="60%" stop-color="#102a42"/><stop offset="100%" stop-color="#1b4332"/>
+              </linearGradient>
+              <radialGradient id="domeGlow" cx="50%" cy="60%" r="55%">
+                <stop offset="0%" stop-color="${accentHex}" stop-opacity="0.45"/><stop offset="100%" stop-color="#07131f" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="640" height="240" fill="url(#skyK)"/>
+            <rect width="640" height="240" fill="url(#domeGlow)"/>
+            <g stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1">
+              <line x1="60" y1="0" x2="40" y2="240"/><line x1="190" y1="0" x2="170" y2="240"/>
+              <line x1="340" y1="0" x2="320" y2="240"/><line x1="510" y1="0" x2="490" y2="240"/>
+            </g>
+            <path d="M95 215 C95 85, 545 85, 545 215 Z" fill="#0d2336" fill-opacity="0.72" stroke="${accentHex}" stroke-width="2.5"/>
+            <path d="M150 215 C150 115, 490 115, 490 215" fill="none" stroke="${secondaryHex}" stroke-width="1.2" stroke-dasharray="6 4"/>
+            <path d="M220 215 C220 140, 420 140, 420 215" fill="none" stroke="#38bdf8" stroke-width="1"/>
+            <rect x="0" y="156" width="640" height="10" fill="#091522" stroke="${accentHex}" stroke-width="1.5"/>
+            <rect x="210" y="138" width="160" height="16" rx="6" fill="#0f2942" stroke="#38bdf8" stroke-width="1.8"/>
+            <rect x="224" y="142" width="132" height="6" rx="2" fill="${accentHex}"/>
+            <rect x="52" y="75" width="38" height="140" fill="#0c1c2c" stroke="#334155"/>
+            <rect x="550" y="65" width="42" height="150" fill="#0c1c2c" stroke="#334155"/>
+            <rect x="242" y="92" width="156" height="22" rx="4" fill="#07131f" stroke="${secondaryHex}" stroke-width="1.5"/>
+            <text x="320" y="107" fill="${secondaryHex}" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle" letter-spacing="2">KENNEDY NEXUS</text>
+            <rect x="0" y="215" width="640" height="25" fill="#061826"/>
+            <path d="M0 223 Q80 218 160 223 T320 223 T480 223 T640 223" stroke="#38bdf8" stroke-width="1.5" fill="none"/>
+          </svg>`,
+
+        STC_2077: `
+          <svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="skyS" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#130f26"/><stop offset="55%" stop-color="#1f2947"/><stop offset="100%" stop-color="#0f3d3e"/>
+              </linearGradient>
+            </defs>
+            <rect width="640" height="240" fill="url(#skyS)"/>
+            <polygon points="110,220 140,42 220,42 245,220" fill="#131c31" stroke="${accentHex}" stroke-width="2"/>
+            <polygon points="395,220 420,30 505,30 530,220" fill="#131c31" stroke="${secondaryHex}" stroke-width="2"/>
+            <path d="M180 112 Q320 82 460 112 L460 128 Q320 98 180 128 Z" fill="#102a42" stroke="#38bdf8" stroke-width="1.5"/>
+            <path d="M195 110 Q320 82 445 110" stroke="#34d399" stroke-width="4" fill="none"/>
+            <circle cx="180" cy="42" r="18" fill="none" stroke="${secondaryHex}" stroke-width="1.5" stroke-dasharray="5 5"/>
+            <circle cx="462" cy="30" r="20" fill="none" stroke="${accentHex}" stroke-width="1.5" stroke-dasharray="5 5"/>
+            <rect x="235" y="142" width="170" height="78" rx="8" fill="#0d1726" stroke="${accentHex}" stroke-width="2"/>
+            <text x="320" y="168" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle" letter-spacing="1.5">SCARBOROUGH CENTRE</text>
+            <text x="320" y="185" fill="#fbbf24" font-family="monospace" font-size="9" text-anchor="middle">CLIMATE-SHIELDED CIVIC HUB</text>
+            <rect x="0" y="218" width="640" height="22" fill="#09131f"/>
+          </svg>`,
+
+        LAWRENCE_2077: `
+          <svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+            <rect width="640" height="240" fill="#0b1622"/>
+            <g stroke="#60a5fa" stroke-opacity="0.25" stroke-width="1.2">
+              <line x1="120" y1="0" x2="70" y2="240"/><line x1="280" y1="0" x2="230" y2="240"/>
+              <line x1="440" y1="0" x2="390" y2="240"/><line x1="590" y1="0" x2="540" y2="240"/>
+            </g>
+            <rect x="0" y="128" width="640" height="16" fill="#1e293b" stroke="${accentHex}" stroke-width="2"/>
+            <rect x="85" y="144" width="18" height="76" fill="#1e293b"/>
+            <rect x="310" y="144" width="18" height="76" fill="#1e293b"/>
+            <rect x="535" y="144" width="18" height="76" fill="#1e293b"/>
+            <path d="M20 128 Q320 68 620 128" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+            <rect x="230" y="106" width="175" height="20" rx="8" fill="#0f172a" stroke="${secondaryHex}" stroke-width="2"/>
+            <line x1="245" y1="116" x2="390" y2="116" stroke="${secondaryHex}" stroke-width="3"/>
+            <path d="M0 215 Q160 205 320 215 T640 215 L640 240 L0 240 Z" fill="#064e3b"/>
+            <rect x="145" y="168" width="140" height="20" rx="3" fill="#091522" stroke="${accentHex}"/>
+            <text x="215" y="182" fill="#f8fafc" font-family="monospace" font-size="10" text-anchor="middle">LAWRENCE EAST RT</text>
+          </svg>`,
+
+        PACIFIC_MALL_2077: `
+          <svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+            <rect width="640" height="240" fill="#140c1c"/>
+            <rect x="80" y="65" width="480" height="145" rx="10" fill="#1d112b" stroke="${accentHex}" stroke-width="2"/>
+            <path d="M55 72 Q320 22 585 72 L560 85 Q320 42 80 85 Z" fill="#2a163d" stroke="${secondaryHex}" stroke-width="2"/>
+            <rect x="115" y="95" width="32" height="90" rx="4" fill="#090d16" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="131" y="122" fill="#fda4af" font-family="serif" font-size="14" text-anchor="middle">太</text>
+            <text x="131" y="144" fill="#fda4af" font-family="serif" font-size="14" text-anchor="middle">古</text>
+            <text x="131" y="166" fill="#fda4af" font-family="serif" font-size="14" text-anchor="middle">城</text>
+            <rect x="493" y="95" width="32" height="90" rx="4" fill="#090d16" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="509" y="125" fill="#7dd3fc" font-family="monospace" font-size="11" text-anchor="middle">20</text>
+            <text x="509" y="145" fill="#7dd3fc" font-family="monospace" font-size="11" text-anchor="middle">77</text>
+            <text x="509" y="165" fill="#7dd3fc" font-family="monospace" font-size="11" text-anchor="middle">HUB</text>
+            <rect x="180" y="100" width="280" height="110" rx="6" fill="#121829" stroke="${secondaryHex}" stroke-width="1.5"/>
+            <text x="320" y="135" fill="${secondaryHex}" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">PACIFIC MALL ARCOLOGY</text>
+            <text x="320" y="155" fill="#cbd5e1" font-family="monospace" font-size="9.5" text-anchor="middle">STEELES &amp; KENNEDY • GEOTHERMAL MARKET</text>
+            <circle cx="230" cy="180" r="8" fill="#f59e0b"/><circle cx="320" cy="180" r="8" fill="#ef4444"/><circle cx="410" cy="180" r="8" fill="#f59e0b"/>
+            <rect x="0" y="210" width="640" height="30" fill="#090d16"/>
+          </svg>`,
+
+        GUILDWOOD_2077: `
+          <svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#071921"/><stop offset="100%" stop-color="#133b3a"/>
+              </linearGradient>
+            </defs>
+            <rect width="640" height="240" fill="url(#skyG)"/>
+            <polygon points="0,200 0,48 95,62 175,35 265,88 340,200" fill="#2b211a" stroke="${secondaryHex}" stroke-width="1.8"/>
+            <path d="M25 95 L155 82 M45 130 L215 115 M65 165 L270 150" stroke="#34d399" stroke-width="2" stroke-dasharray="8 4"/>
+            <rect x="375" y="102" width="14" height="86" fill="#cbd5e1"/>
+            <rect x="445" y="102" width="14" height="86" fill="#cbd5e1"/>
+            <path d="M368 102 Q417 72 466 102 Z" fill="#94a3b8"/>
+            <circle cx="417" cy="135" r="56" fill="none" stroke="${accentHex}" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <rect x="0" y="188" width="640" height="12" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+            <rect x="485" y="172" width="135" height="14" rx="5" fill="#0284c7" stroke="#bae6fd"/>
+            <rect x="0" y="200" width="640" height="40" fill="#06283d"/>
+            <path d="M0 212 Q45 202 90 212 T180 212 T270 212 T360 212 T450 212 T540 212 T640 212" stroke="#38bdf8" stroke-width="2" fill="none"/>
+          </svg>`,
+
+        RAVINE_CORRIDOR_2077: `
+          <svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+            <rect width="640" height="240" fill="#081c15"/>
+            <circle cx="110" cy="95" r="68" fill="#1b4332" stroke="#34d399" stroke-width="1.5"/>
+            <circle cx="530" cy="88" r="74" fill="#1b4332" stroke="#34d399" stroke-width="1.5"/>
+            <circle cx="320" cy="65" r="55" fill="#2d6a4f" fill-opacity="0.6"/>
+            <path d="M0 142 Q320 112 640 142" fill="none" stroke="${accentHex}" stroke-width="8"/>
+            <path d="M0 142 Q320 112 640 142" fill="none" stroke="#bae6fd" stroke-width="2"/>
+            <line x1="160" y1="132" x2="160" y2="215" stroke="#475569" stroke-width="6"/>
+            <line x1="480" y1="132" x2="480" y2="215" stroke="#475569" stroke-width="6"/>
+            <rect x="245" y="108" width="150" height="18" rx="9" fill="#0f172a" stroke="${secondaryHex}" stroke-width="2"/>
+            <path d="M0 208 Q160 196 320 208 T640 208 L640 240 L0 240 Z" fill="#0369a1"/>
+            <path d="M40 222 Q200 214 360 222 T620 222" stroke="#7dd3fc" stroke-width="1.5" fill="none"/>
+          </svg>`
+      };
+      return scenes[sceneType] || scenes.KENNEDY_2077;
+    }
+
+    // --- DATA DEFINITIONS WITH 2077 CLIMATE-ADAPTED SCARBOROUGH WORLDBUILDING ---
+    const STATIONS = [
+      {
+        key: "KENNEDY_STATION",
+        label: "Kennedy Station",
+        desc: "Main subway, Line 5 LRT, Busway & GO interchange",
+        sceneType: "KENNEDY_2077",
+        accent: "#38bdf8",
+        secondary: "#fbbf24",
+        climateTag: "STORM-DOME & FLOOD BASIN",
+        visionTitle: "Kennedy Station • 2077",
+        visionText: "Crowned by a pressurized bio-glass storm dome, Kennedy links deep-bore Line 2 tunnels with elevated mag-transit while underground cisterns capture Lake Ontario cloudbursts."
+      },
+      {
+        key: "SCARBOROUGH_CENTRE_STATION",
+        label: "Scarborough Centre Station",
+        desc: "Civic hub, subway terminal & elevated sky-park",
+        sceneType: "STC_2077",
+        accent: "#38bdf8",
+        secondary: "#34d399",
+        climateTag: "WIND-SHIELDED ARCOLOGY",
+        visionTitle: "Scarborough Centre • 2077",
+        visionText: "Aerodynamic civic towers deflect winter Lake Ontario gales while solar-harvesting skybridges connect climate-controlled public greenhouses and rapid transit platforms."
+      },
+      {
+        key: "LAWRENCE_RT_STATION",
+        label: "Lawrence RT Station",
+        desc: "Reclaimed Line 3 corridor & Lawrence East",
+        sceneType: "LAWRENCE_2077",
+        accent: "#0ea5e9",
+        secondary: "#f59e0b",
+        climateTag: "RECLAIMED RT SOLAR CANOPY",
+        visionTitle: "Lawrence RT Corridor • 2077",
+        visionText: "Honouring the historic Line 3 RT and the 2026 Busway, the elevated guideway is wrapped in a storm-proof solar tunnel with permeable ravine bioswales running below."
+      },
+      {
+        key: "PACIFIC_MALL",
+        label: "Pacific Mall (Steeles & Kennedy)",
+        desc: "Northern cultural market & geothermal food hub",
+        sceneType: "PACIFIC_MALL_2077",
+        accent: "#f43f5e",
+        secondary: "#fbbf24",
+        climateTag: "GEOTHERMAL NIGHT MARKET",
+        visionTitle: "Pacific Mall Arcology • 2077",
+        visionText: "Powered by deep geothermal wells beneath Steeles Avenue, this vibrant multi-level night market stays warm through polar blasts and hosts indoor vertical noodle gardens."
+      },
+      {
+        key: "AGINCOURT_GO",
+        label: "Agincourt GO",
+        desc: "Sheppard East & Stouffville rail corridor",
+        sceneType: "KENNEDY_2077",
+        accent: "#34d399",
+        secondary: "#38bdf8",
+        climateTag: "SOLAR RAIL MICROGRID",
+        visionTitle: "Agincourt GO Junction • 2077",
+        visionText: "Double-deck electric rail trains glide beneath solar-canopy platforms that store clean energy to power surrounding north-Scarborough apartment microgrids during grid outages."
+      },
+      {
+        key: "GUILDWOOD_GO_STATION",
+        label: "Guildwood GO Station",
+        desc: "Lakeshore East rail & Scarborough Bluffs coast",
+        sceneType: "GUILDWOOD_2077",
+        accent: "#38bdf8",
+        secondary: "#d97706",
+        climateTag: "BLUFFS SEAWALL & BIO-MESH",
+        visionTitle: "Guildwood & The Bluffs • 2077",
+        visionText: "Reinforced by living root-mesh terraces to prevent cliff erosion from heavier storms, Guildwood pairs high-speed coastal rail with preserved stone ruins from Guild Park."
+      },
+      {
+        key: "MORNINGSIDE_KINGSTON_RD",
+        label: "Morningside & Kingston Rd",
+        desc: "West Hill & Highland Creek ravine corridor",
+        sceneType: "RAVINE_CORRIDOR_2077",
+        accent: "#34d399",
+        secondary: "#fbbf24",
+        climateTag: "STILTED RAVINE TRANSIT",
+        visionTitle: "Morningside & Highland Creek • 2077",
+        visionText: "Elevated transit viaducts rise cleanly above the swollen Highland Creek floodplain, letting salmon runs and lush ravine forests thrive untouched beneath commuter pods."
+      },
+      {
+        key: "SCARBOROUGH_GO",
+        label: "Scarborough GO",
+        desc: "St. Clair & Midland rail junction",
+        sceneType: "LAWRENCE_2077",
+        accent: "#38bdf8",
+        secondary: "#34d399",
+        climateTag: "RAIN-HARVESTING VIADUCT",
+        visionTitle: "Scarborough GO Junction • 2077",
+        visionText: "A neighbourhood resilience hub where elevated rail platforms filter monsoon rainwater into community orchards along the Midland-St. Clair corridor."
+      },
+      {
+        key: "DON_VALLEY_STATION",
+        label: "Don Valley Station",
+        desc: "Eglinton Crosstown western gateway",
+        sceneType: "RAVINE_CORRIDOR_2077",
+        accent: "#38bdf8",
+        secondary: "#34d399",
+        climateTag: "VALLEY BRIDGE GATEWAY",
+        visionTitle: "Don Valley Gateway • 2077",
+        visionText: "Spanning the misty Don River gorge on wind-damped piers, linking Scarborough’s east-end forest canopy directly to midtown via zero-emission light rail."
+      }
+    ];
+
+    const ARCHETYPES = [
+      {
+        key: "PACIFIC_MALL_FOODIE",
+        label: "Pacific Mall Foodie & Shopper",
+        desc: "Agincourt GO → Pacific Mall → Scarborough Centre",
+        sceneType: "PACIFIC_MALL_2077",
+        accent: "#f43f5e",
+        secondary: "#fbbf24",
+        climateTag: "THERMAL MARKET EXPRESS",
+        visionTitle: "Northern Culinary & Market Loop • 2077",
+        visionText: "Weather-shielded sky-shuttles link Agincourt’s solar rail hub to Pacific Mall’s geothermal food courts and Scarborough Centre’s indoor botanical plazas."
+      },
+      {
+        key: "EAST_COMMUTER",
+        label: "Lakeshore East Commuter",
+        desc: "Guildwood GO → Morningside & Kingston Rd → Kennedy",
+        sceneType: "GUILDWOOD_2077",
+        accent: "#38bdf8",
+        secondary: "#34d399",
+        climateTag: "COASTAL & RAVINE CORRIDOR",
+        visionTitle: "Lakeshore & Kingston Rd Rapid Spine • 2077",
+        visionText: "High-frequency articulated pods skim past fortified Bluffs seawalls and elevated Highland Creek bridges, keeping east-end riders dry and on time during Lake Ontario squalls."
+      },
+      {
+        key: "CROSSTOWN_RIDER",
+        label: "Crosstown & RT Rider",
+        desc: "Don Valley → Kennedy → Lawrence RT → Scarborough Centre",
+        sceneType: "LAWRENCE_2077",
+        accent: "#0ea5e9",
+        secondary: "#34d399",
+        climateTag: "ELEVATED LINE 3 SKYWAY",
+        visionTitle: "Crosstown-to-RT Elevated Spine • 2077",
+        visionText: "Riding the reborn Line 3 elevated corridor—evolved from the 2026 Busway into a solar-canopy maglev line—connecting Don Valley straight into the heart of Scarborough."
+      },
+      {
+        key: "GO_TRAIN_EXPLORER",
+        label: "GO Corridor Explorer",
+        desc: "Scarborough GO → Agincourt GO → Guildwood GO",
+        sceneType: "STC_2077",
+        accent: "#38bdf8",
+        secondary: "#fbbf24",
+        climateTag: "REGIONAL HYDRO-RAIL RING",
+        visionTitle: "Scarborough Regional Rail Triangle • 2077",
+        visionText: "Hydrogen-electric regional trains weave across Scarborough’s three historic GO hubs, uniting steep coastal cliffs, inland ravines, and northern town centres."
+      },
+      {
+        key: "CUSTOM_LOOP",
+        label: "Simple Round-Trip Loop",
+        desc: "Direct back-and-forth transit between Home & one destination",
+        sceneType: "KENNEDY_2077",
+        accent: "#34d399",
+        secondary: "#38bdf8",
+        climateTag: "ON-DEMAND ACCESSIBLE POD",
+        visionTitle: "Point-to-Point Neighbourhood Pod • 2077",
+        visionText: "Level-boarding, barrier-free autonomous shuttles provide calm, uncrowded direct trips between your home hub and chosen Scarborough landmark in any weather."
+      }
+    ];
+
+    const SAMPLE_NAMES = ["Tariq", "Priya", "Malik", "Mei-Ling", "Devon", "Amina", "Kofi", "Sofia", "Nadia", "Jordan"];
+
+    // --- WIZARD STATE ---
+    let currentStep = 1;
+    const totalSteps = 5;
+    const state = {
+      name: "",
+      color: "#006699",
+      homeKey: "KENNEDY_STATION",
+      archetype: "PACIFIC_MALL_FOODIE",
+      customDestKey: "PACIFIC_MALL"
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("room")) {
+      document.getElementById("roomCode").value = urlParams.get("room");
+    }
+
+    document.getElementById("toggleRoomBtn").addEventListener("click", () => {
+      document.getElementById("roomDrawer").classList.toggle("hidden");
+    });
+
+    function createExpandableCard(item, isSelected, onSelect) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice-btn" + (isSelected ? " selected" : "");
+      btn.dataset.key = item.key;
+
+      const artworkMarkup = item.customImgUrl
+        ? `<img src="${item.customImgUrl}" alt="${item.visionTitle}" />`
+        : build2077SceneArt(item.sceneType, item.accent, item.secondary);
+
+      btn.innerHTML = `
+        <div class="choice-header-row">
+          <div>
+            <span class="choice-title">${item.label}</span>
+            <span class="choice-desc">${item.desc}</span>
+          </div>
+          <span class="choice-check">✓ Selected</span>
+        </div>
+
+        <div class="vision-2077-drawer">
+          <div class="vision-frame">
+            <span class="vision-tag">${item.visionTitle}</span>
+            ${artworkMarkup}
+            <span class="vision-climate-badge">${item.climateTag}</span>
+          </div>
+          <p class="vision-caption">
+            <strong>2077 Climate &amp; Identity Adaptation</strong>
+            ${item.visionText}
+          </p>
+        </div>
+      `;
+
+      btn.addEventListener("click", () => onSelect(btn));
+      return btn;
+    }
+
+    function initChoices() {
+      const homeList = document.getElementById("homeStationList");
+      const customDestSelect = document.getElementById("customDestNode");
+
+      STATIONS.forEach((st) => {
+        const card = createExpandableCard(st, st.key === state.homeKey, (clickedBtn) => {
+          state.homeKey = st.key;
+          homeList.querySelectorAll(".choice-btn").forEach((b) => b.classList.remove("selected"));
+          clickedBtn.classList.add("selected");
+          clickedBtn.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+        homeList.appendChild(card);
+
+        const opt = new Option(st.label, st.key);
+        customDestSelect.add(opt);
+      });
+
+      customDestSelect.value = state.customDestKey;
+      customDestSelect.addEventListener("change", (e) => {
+        state.customDestKey = e.target.value;
+      });
+
+      const lifeList = document.getElementById("lifestyleList");
+      ARCHETYPES.forEach((arch) => {
+        const card = createExpandableCard(arch, arch.key === state.archetype, (clickedBtn) => {
+          state.archetype = arch.key;
+          lifeList.querySelectorAll(".choice-btn").forEach((b) => b.classList.remove("selected"));
+          clickedBtn.classList.add("selected");
+          document.getElementById("customDestWrapper").classList.toggle("hidden", arch.key !== "CUSTOM_LOOP");
+          clickedBtn.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+        lifeList.appendChild(card);
+      });
+    }
+
+    const nameInput = document.getElementById("charName");
+    nameInput.addEventListener("input", () => {
+      state.name = nameInput.value.trim();
+    });
+
+    document.getElementById("randomNameBtn").addEventListener("click", () => {
+      const pick = SAMPLE_NAMES[Math.floor(Math.random() * SAMPLE_NAMES.length)];
+      nameInput.value = pick;
+      state.name = pick;
+    });
+
+    const colorInput = document.getElementById("charColor");
+    const swatchBtns = document.querySelectorAll(".swatch-btn");
+
+    swatchBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        swatchBtns.forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        state.color = btn.dataset.color;
+        colorInput.value = state.color;
+      });
+    });
+
+    colorInput.addEventListener("input", (e) => {
+      state.color = e.target.value;
+      swatchBtns.forEach((b) => b.classList.remove("selected"));
+    });
+
+    const stepCategories = ["1. Name", "2. Light Colour", "3. Starting Point", "4. Daily Commute", "5. Confirm"];
+
+    function renderWizardStep() {
+      const displayName = state.name || "Visitor";
+      document.querySelectorAll(".dynamicName").forEach((el) => {
+        el.textContent = displayName;
+      });
+
+      for (let i = 1; i <= totalSteps; i++) {
+        document.getElementById(`step${i}`).classList.toggle("hidden", i !== currentStep);
+      }
+
+      document.getElementById("stepCounterText").textContent = `Step ${currentStep} of ${totalSteps}`;
+      document.getElementById("stepCategoryText").textContent = stepCategories[currentStep - 1];
+      document.getElementById("progressFill").style.width = `${(currentStep / totalSteps) * 100}%`;
+
+      document.getElementById("prevStepBtn").classList.toggle("hidden", currentStep === 1);
+      document.getElementById("nextStepBtn").classList.toggle("hidden", currentStep === totalSteps);
+      document.getElementById("sendCharBtn").classList.toggle("hidden", currentStep !== totalSteps);
+
+      if (currentStep === 1) {
+        nameInput.focus();
+      }
+
+      if (currentStep === 5) {
+        const homeObj = STATIONS.find((s) => s.key === state.homeKey);
+        const archObj = ARCHETYPES.find((a) => a.key === state.archetype);
+        const destObj = STATIONS.find((s) => s.key === state.customDestKey);
+
+        document.getElementById("reviewOrb").style.background = state.color;
+        document.getElementById("reviewName").textContent = displayName;
+        document.getElementById("reviewHome").textContent = homeObj ? `${homeObj.label} (2077)` : state.homeKey;
+
+        if (state.archetype === "CUSTOM_LOOP" && destObj) {
+          document.getElementById("reviewLifestyle").textContent = `Round-Trip Loop: ${homeObj.label} ↔ ${destObj.label}`;
+        } else {
+          document.getElementById("reviewLifestyle").textContent = archObj ? archObj.label : state.archetype;
+        }
+      }
+    }
+
+    document.getElementById("nextStepBtn").addEventListener("click", () => {
+      if (currentStep === 1 && !nameInput.value.trim()) {
+        nameInput.value = "Visitor";
+        state.name = "Visitor";
+      }
+      if (currentStep < totalSteps) {
+        currentStep++;
+        renderWizardStep();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    document.getElementById("prevStepBtn").addEventListener("click", () => {
+      if (currentStep > 1) {
+        currentStep--;
+        renderWizardStep();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    nameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("nextStepBtn").click();
+      }
+    });
+
+    // =========================================================================
+    // FULL-PAGE MULTI-PAGE VIEW-BOOK LOGIC
+    // =========================================================================
+    const viewBookFullPage = document.getElementById("viewBookFullPage");
+    const vbPageTabs = document.querySelectorAll(".vb-page-tab");
+    const vbPageSheets = document.querySelectorAll(".vb-page-sheet");
+    const vbScrollCanvas = document.getElementById("vbScrollCanvas");
+    const vbPrevPageBtn = document.getElementById("vbPrevPageBtn");
+    const vbNextPageBtn = document.getElementById("vbNextPageBtn");
+
+    let activeBookPage = 0;
+    const totalBookPages = vbPageSheets.length;
+
+    function goToBookPage(pageIdx) {
+      activeBookPage = Math.max(0, Math.min(totalBookPages - 1, pageIdx));
+
+      vbPageTabs.forEach((tab) => {
+        tab.classList.toggle("active", parseInt(tab.dataset.pageIndex, 10) === activeBookPage);
+      });
+
+      vbPageSheets.forEach((sheet) => {
+        sheet.classList.toggle("hidden", parseInt(sheet.dataset.pageSheet, 10) !== activeBookPage);
+      });
+
+      vbPrevPageBtn.disabled = activeBookPage === 0;
+      vbNextPageBtn.disabled = activeBookPage === totalBookPages - 1;
+      vbNextPageBtn.textContent = activeBookPage === totalBookPages - 1 ? "End of Book" : "Next Page →";
+
+      // Scroll the full-page reading canvas cleanly back to the top of the newly opened page
+      vbScrollCanvas.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    vbPageTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        goToBookPage(parseInt(tab.dataset.pageIndex, 10));
+      });
+    });
+
+    vbPrevPageBtn.addEventListener("click", () => goToBookPage(activeBookPage - 1));
+    vbNextPageBtn.addEventListener("click", () => goToBookPage(activeBookPage + 1));
+
+    function openViewBook(spawnDetails = null) {
+      const badge = document.getElementById("vbLiveBadge");
+      const sub = document.getElementById("vbLiveSub");
+
+      if (spawnDetails) {
+        badge.textContent = `✓ ${spawnDetails.name} Sent to Scarborough 2077`;
+        badge.style.background = spawnDetails.color || "#235c3d";
+        sub.textContent = `Starting at ${spawnDetails.homeLabel} • ${spawnDetails.archetypeLabel}`;
+      } else {
+        badge.textContent = "Exhibition View-Book";
+        badge.style.background = "#006699";
+        sub.textContent = "Exhibition View-Book • Research, Fabrication & Speculative Urbanism";
+      }
+
+      goToBookPage(0);
+      viewBookFullPage.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function resetAndCloseViewBook() {
+      viewBookFullPage.classList.add("hidden");
+      document.body.style.overflow = "";
+      currentStep = 1;
+      state.name = "";
+      nameInput.value = "";
+      renderWizardStep();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("openBookBtn").addEventListener("click", () => openViewBook(null));
+    document.getElementById("exitViewBookTop").addEventListener("click", resetAndCloseViewBook);
+    document.getElementById("exitViewBookBottom").addEventListener("click", resetAndCloseViewBook);
+
+    document.addEventListener("keydown", (e) => {
+      if (viewBookFullPage.classList.contains("hidden")) return;
+      if (e.key === "Escape") resetAndCloseViewBook();
+      if (e.key === "ArrowRight") goToBookPage(activeBookPage + 1);
+      if (e.key === "ArrowLeft") goToBookPage(activeBookPage - 1);
+    });
+
+    // --- MQTT CLOUD CONNECTION ---
+    const statusPill = document.getElementById("connStatus");
+    const sendBtn = document.getElementById("sendCharBtn");
+    const client = mqtt.connect("wss://broker.hivemq.com:8884/mqtt");
+
+    client.on("connect", () => {
+      statusPill.textContent = "● Map Connected";
+      statusPill.style.color = "#235c3d";
+      sendBtn.disabled = false;
+    });
+
+    client.on("error", () => {
+      statusPill.textContent = "● Offline / Reconnecting";
+      statusPill.style.color = "#b91c1c";
+    });
+
+    sendBtn.addEventListener("click", () => {
+      const room = document.getElementById("roomCode").value.trim() || "scarborough-map-2026";
+      const finalName = state.name || "Visitor";
+      const homeObj = STATIONS.find((s) => s.key === state.homeKey);
+      const archObj = ARCHETYPES.find((a) => a.key === state.archetype);
+
+      const payload = JSON.stringify({
+        name: finalName,
+        color: state.color,
+        homeKey: state.homeKey,
+        archetype: state.archetype,
+        customDestKey: state.customDestKey,
+        timestamp: Date.now()
+      });
+
+      const topic = `scarborough-sim/${room}/spawn`;
+      client.publish(topic, payload);
+
+      openViewBook({
+        name: finalName,
+        color: state.color,
+        homeLabel: homeObj ? homeObj.label : state.homeKey,
+        archetypeLabel: archObj ? archObj.label : state.archetype
+      });
+    });
+
+    // Initialize UI
+    initChoices();
+    renderWizardStep();
+  </script>
+</body>
+</html>

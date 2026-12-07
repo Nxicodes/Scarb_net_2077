@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <meta charset="UTF-8" />
+  <title>Scarborough Fibre-Optic Lifestyle & Calibration Suite</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 780px; margin: 1.5rem auto; background: #121212; color: #f0f0f0; padding: 0 1rem; }
+    .card { background: #1e1e1e; padding: 1.4rem; border-radius: 8px; margin-bottom: 1rem; border: 1px solid #2c2c2c; }
+    h2 { margin-top: 0; font-size: 1.05rem; color: #fff; }
+    label { display: block; margin-top: 0.7rem; font-size: 0.85rem; color: #aaa; }
+    select, input, button, textarea { width: 100%; padding: 0.6rem; margin-top: 0.25rem; border-radius: 4px; border: 1px solid #333; background: #2a2a2a; color: #fff; box-sizing: border-box; font-size: 0.92rem; }
+    button { background: #0078d4; border: none; font-weight: bold; cursor: pointer; margin-top: 0.85rem; }
+    button:hover:not(:disabled) { background: #0086f0; }
+    button:disabled { background: #3a3a3a; color: #777; cursor: not-allowed; }
+    .row { display: flex; gap: 0.6rem; align-items: center; }
+    .row > div, .row > button, .row > input, .row > select { flex: 1; }
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+    .tab-btn { margin-top: 0; background: #252525; border: 1px solid #333; color: #bbb; padding: 0.75rem; }
+    .tab-btn.active { background: #0078d4; color: #fff; border-color: #0078d4; }
+    .hidden { display: none; }
+    #envAlert { background: #450a0a; border: 1px solid #ef4444; color: #fca5a5; padding: 0.85rem; border-radius: 6px; margin-bottom: 1rem; font-size: 0.9rem; display: none; }
+    #statusBanner { background: #111; border: 1px solid #333; padding: 0.8rem; border-radius: 6px; margin-bottom: 1rem; font-family: monospace; color: #ffd166; text-align: center; font-size: 0.98rem; }
+    .roster-item { display: flex; align-items: center; justify-content: space-between; background: #252525; padding: 0.65rem 0.9rem; border-radius: 6px; margin-top: 0.5rem; border-left: 5px solid #00b4ff; }
+    .roster-info { font-size: 0.9rem; }
+    .roster-sub { font-size: 0.78rem; color: #aaa; margin-top: 0.2rem; }
+    .remove-btn { width: auto; margin: 0; padding: 0.35rem 0.65rem; background: #3a3a3a; font-size: 0.8rem; flex: 0 0 auto; }
+    .remove-btn:hover { background: #b91c1c; }
+    .led-badge { font-size: 1.4rem; font-weight: bold; text-align: center; color: #4ec9b0; background: #111; padding: 0.5rem; border-radius: 4px; border: 1px solid #333; flex: 1; }
+    textarea { font-family: monospace; font-size: 0.8rem; height: 150px; margin-top: 0.5rem; }
+    #log { font-family: monospace; font-size: 0.82rem; color: #4ec9b0; background: #0d0d0d; padding: 0.75rem; border-radius: 4px; height: 120px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <div id="envAlert"></div>
+
+  <!-- SHARED HARDWARE CONNECTION -->
+  <div class="card">
+    <div class="row">
+      <div style="flex: 2;">
+        <h2 style="margin-bottom: 0.2rem;">Arduino Matrix Connection</h2>
+        <div id="urlStatus" style="font-size: 0.82rem; color: #aaa;">Checking browser capabilities...</div>
+      </div>
+      <button id="connectBtn" type="button" onclick="connectArduino()" style="margin-top: 0;">Connect to Arduino</button>
+    </div>
+  </div>
+
+  <!-- MODE SWITCHER TABS -->
+  <div class="tabs">
+    <button id="tabSimBtn" class="tab-btn active" type="button">1. Multi-Character Lifestyle Simulator</button>
+    <button id="tabCalBtn" class="tab-btn" type="button">2. LED Calibration & Station Renamer</button>
+  </div>
+
+  <!-- ================= TAB 1: SIMULATOR VIEW ================= -->
+  <div id="simView">
+    <div class="card">
+      <h2>Create & Add Character to Scarborough</h2>
+      <div class="row">
+        <div>
+          <label>Character Name</label>
+          <input type="text" id="charName" value="Jordan" placeholder="e.g., Priya" />
+        </div>
+        <div>
+          <label>LED Color</label>
+          <input type="color" id="charColor" value="#22c55e" />
+        </div>
+        <div>
+          <label>Home Station</label>
+          <select id="homeNode"></select>
+        </div>
+      </div>
+
+      <label>Lifestyle / Personality Archetype</label>
+      <select id="personality">
+        <option value="PACIFIC_MALL_FOODIE">Pacific Mall Foodie & Shopper (Agincourt GO, Pacific Mall, STC)</option>
+        <option value="EAST_COMMUTER">Lakeshore East Commuter (Kennedy, Guildwood GO, Morningside)</option>
+        <option value="CROSSTOWN_RIDER">Crosstown & RT Rider (Don Valley, Kennedy, Lawrence RT, STC)</option>
+        <option value="GO_TRAIN_EXPLORER">GO Corridor Explorer (Scarborough GO, Agincourt GO, Guildwood GO)</option>
+        <option value="CUSTOM_LOOP">Simple Round-Trip Loop (Home ↔ Destination)</option>
+      </select>
+
+      <div id="customDestWrapper" class="hidden">
+        <label>Round-Trip Destination</label>
+        <select id="customDestNode"></select>
+      </div>
+
+      <button id="addCharBtn" type="button" style="background: #2ea043;">+ Add Character to Roster</button>
+    </div>
+
+    <div class="card">
+      <h2>Active Roster & Simulation Controls</h2>
+      <div id="rosterList"></div>
+
+      <div class="row">
+        <div>
+          <label>Clock Tick Speed (ms per 15 min)</label>
+          <input type="number" id="charSpeed" value="400" min="100" max="3000" step="50" />
+        </div>
+        <div>
+          <label>Breadcrumb Trail Length (0 = single dot)</label>
+          <input type="number" id="trailLength" value="1" min="0" max="5" />
+        </div>
+      </div>
+
+      <div class="row">
+        <button id="simulateBtn" type="button" disabled>Start Daily Loop</button>
+        <button id="stopBtn" type="button" disabled style="background: #b91c1c;">Stop Loop</button>
+      </div>
+    </div>
+
+    <div id="statusBanner">Day 1 | 06:00 — Waiting to start</div>
+  </div>
+
+  <!-- ================= TAB 2: CALIBRATION & RENAMER VIEW ================= -->
+  <div id="calView" class="hidden">
+    <div class="card">
+      <h2>Step Through Raw Matrix LEDs (0–255)</h2>
+      <p style="font-size: 0.85rem; color: #bbb; margin-top: 0;">
+        Lights up one LED in bright white so you can trace its fibre on the map. Tip: Use <b>← / → Arrow Keys</b>.
+      </p>
+      <div class="row">
+        <button id="prevLedBtn" type="button" disabled style="margin-top:0;">← Prev LED</button>
+        <div class="led-badge" id="calLedBadge">LED #0</div>
+        <button id="nextLedBtn" type="button" disabled style="margin-top:0;">Next LED →</button>
+      </div>
+      <div class="row" style="margin-top: 0.6rem;">
+        <input type="number" id="jumpLedInput" min="0" max="255" value="0" style="margin-top:0;" />
+        <button id="jumpLedBtn" type="button" disabled style="margin-top:0;">Light LED</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Edit Existing Station Name or LED Mapping</h2>
+      <label>Select Station to Test & Rename</label>
+      <select id="editStationSelect"></select>
+
+      <div class="row">
+        <div style="flex: 2;">
+          <label>Station Display Name</label>
+          <input type="text" id="editStationName" />
+        </div>
+        <div>
+          <label>Assigned LED #</label>
+          <input type="number" id="editStationLed" min="0" max="255" />
+        </div>
+      </div>
+
+      <div class="row">
+        <button id="testStationLedBtn" type="button" disabled>Light Assigned LED</button>
+        <button id="saveStationBtn" type="button" style="background: #2ea043;">Save Station Changes</button>
+      </div>
+
+      <label>Updated SCARBOROUGH_GRAPH Code (Copy to persist permanently)</label>
+      <textarea id="graphExportBox" readonly></textarea>
+    </div>
+  </div>
+
+  <div id="log">Initializing...</div>
+
+  <script>
+    window.onerror = function (msg, url, line) {
+      const box = document.getElementById("log");
+      if (box) box.innerHTML += `<div style="color:#ff6b6b">> SCRIPT ERROR (Line ${line}): ${msg}</div>`;
+    };
+
+    let port = null;
+    let writer = null;
+    let loopTimer = null;
+    let isTicking = false;
+    let nextCharId = 1;
+    let currentCalLed = 0;
+    const roster = [];
+
+    const connectBtn = document.getElementById("connectBtn");
+    const simulateBtn = document.getElementById("simulateBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const logBox = document.getElementById("log");
+
+    function log(msg, isErr = false) {
+      const color = isErr ? "#ff6b6b" : "#4ec9b0";
+      logBox.innerHTML += `<div style="color:${color}">> ${msg}</div>`;
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    (function checkEnvironment() {
+      const alertBox = document.getElementById("envAlert");
+      const urlStatus = document.getElementById("urlStatus");
+      urlStatus.textContent = `Running on: ${window.location.href}`;
+
+      if (window.location.protocol === "file:") {
+        alertBox.style.display = "block";
+        alertBox.innerHTML = "<b>Blocked by file:// protocol:</b> Right-click <code>index.html</code> in VS Code and select <b>Open with Live Server</b>.";
+      } else if (!("serial" in navigator)) {
+        alertBox.style.display = "block";
+        alertBox.innerHTML = "<b>Web Serial Not Supported Here:</b> Copy <code>" + window.location.href + "</code> and open it in <b>Google Chrome</b> or <b>Microsoft Edge</b>.";
+      } else {
+        log("Browser check passed! Click 'Connect to Arduino'.");
+      }
+    })();
+
+    async function connectArduino() {
+      if (!("serial" in navigator)) {
+        alert("Web Serial API is not available here. Open this URL in Google Chrome or Microsoft Edge.");
+        return;
+      }
+      try {
+        port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 115200 });
+
+        const encoder = new TextEncoderStream();
+        encoder.readable.pipeTo(port.writable);
+        writer = encoder.writable.getWriter();
+
+        log("Port opened. Waiting 2s for Arduino reboot...");
+        await new Promise((r) => setTimeout(r, 2000));
+
+        connectBtn.textContent = "Connected (115200 Baud)";
+        connectBtn.disabled = true;
+
+        ["simulateBtn", "prevLedBtn", "nextLedBtn", "jumpLedBtn", "testStationLedBtn"].forEach((id) => {
+          document.getElementById(id).disabled = false;
+        });
+
+        log("Arduino connected and ready!");
+      } catch (err) {
+        log(`Connection failed: ${err.message}`, true);
+      }
+    }
+
+    async function sendCommand(cmd) {
+      if (!writer) return;
+      await writer.write(cmd + "\n");
+    }
+
+    // --- 1. CALIBRATED 9-STOP SCARBOROUGH GRAPH ---
+    const SCARBOROUGH_GRAPH = {
+      DON_VALLEY_STATION: {
+        name: "Don Valley Station",
+        led: 31,
+        neighbors: ["SCARBOROUGH_GO", "KENNEDY_STATION"]
+      },
+      SCARBOROUGH_GO: {
+        name: "Scarborough GO",
+        led: 54,
+        neighbors: ["DON_VALLEY_STATION", "KENNEDY_STATION"]
+      },
+      AGINCOURT_GO: {
+        name: "Agincourt GO",
+        led: 32,
+        neighbors: ["KENNEDY_STATION", "SCARBOROUGH_CENTRE_STATION", "PACIFIC_MALL"]
+      },
+      KENNEDY_STATION: {
+        name: "Kennedy Station",
+        led: 81,
+        neighbors: ["DON_VALLEY_STATION", "SCARBOROUGH_GO", "AGINCOURT_GO", "LAWRENCE_RT_STATION", "GUILDWOOD_GO_STATION"]
+      },
+      LAWRENCE_RT_STATION: {
+        name: "Lawrence RT Station",
+        led: 82,
+        neighbors: ["KENNEDY_STATION", "SCARBOROUGH_CENTRE_STATION"]
+      },
+      SCARBOROUGH_CENTRE_STATION: {
+        name: "Scarborough Centre Station",
+        led: 95,
+        neighbors: ["LAWRENCE_RT_STATION", "AGINCOURT_GO", "PACIFIC_MALL"]
+      },
+      PACIFIC_MALL: {
+        name: "Pacific Mall (Steeles & Kennedy)",
+        led: 38,
+        neighbors: ["AGINCOURT_GO", "SCARBOROUGH_CENTRE_STATION"]
+      },
+      GUILDWOOD_GO_STATION: {
+        name: "Guildwood GO Station",
+        led: 154,
+        neighbors: ["KENNEDY_STATION", "MORNINGSIDE_KINGSTON_RD"]
+      },
+      MORNINGSIDE_KINGSTON_RD: {
+        name: "Morningside & Kingston Rd",
+        led: 13,
+        neighbors: ["GUILDWOOD_GO_STATION"]
+      }
+    };
+
+    // --- 2. PERSONALITY DAILY SCHEDULES (MATCHING 9 STATIONS) ---
+    const LIFESTYLES = {
+      PACIFIC_MALL_FOODIE: {
+        label: "Pacific Mall Foodie & Shopper",
+        events: [
+          { hour: 10, target: "AGINCOURT_GO",               activity: "Morning coffee near Agincourt GO" },
+          { hour: 12, target: "PACIFIC_MALL",               activity: "Bubble tea & lunch at Pacific Mall" },
+          { hour: 16, target: "SCARBOROUGH_CENTRE_STATION", activity: "Afternoon shopping at STC" },
+          { hour: 20, target: "HOME",                       activity: "Heading home for the night" }
+        ]
+      },
+      EAST_COMMUTER: {
+        label: "Lakeshore East Commuter",
+        events: [
+          { hour: 8,  target: "GUILDWOOD_GO_STATION",       activity: "Morning train to Guildwood GO" },
+          { hour: 12, target: "MORNINGSIDE_KINGSTON_RD",    activity: "Lunch at Morningside & Kingston" },
+          { hour: 17, target: "KENNEDY_STATION",            activity: "Transferring at Kennedy Station" },
+          { hour: 20, target: "HOME",                       activity: "Heading home for the night" }
+        ]
+      },
+      CROSSTOWN_RIDER: {
+        label: "Crosstown & RT Rider",
+        events: [
+          { hour: 8,  target: "DON_VALLEY_STATION",         activity: "Morning shift near Don Valley" },
+          { hour: 13, target: "LAWRENCE_RT_STATION",        activity: "Afternoon stop at Lawrence RT" },
+          { hour: 16, target: "SCARBOROUGH_CENTRE_STATION", activity: "Evening hangout at STC" },
+          { hour: 21, target: "HOME",                       activity: "Riding transit back home" }
+        ]
+      },
+      GO_TRAIN_EXPLORER: {
+        label: "GO Corridor Explorer",
+        events: [
+          { hour: 9,  target: "SCARBOROUGH_GO",             activity: "Morning walk by Scarborough GO" },
+          { hour: 13, target: "AGINCOURT_GO",               activity: "Afternoon trip up to Agincourt GO" },
+          { hour: 17, target: "GUILDWOOD_GO_STATION",       activity: "Sunset stroll by Guildwood GO" },
+          { hour: 20, target: "HOME",                       activity: "Returning home to rest" }
+        ]
+      }
+    };
+
+    // --- TAB SWITCHING ---
+    const tabSimBtn = document.getElementById("tabSimBtn");
+    const tabCalBtn = document.getElementById("tabCalBtn");
+    const simView = document.getElementById("simView");
+    const calView = document.getElementById("calView");
+
+    tabSimBtn.addEventListener("click", () => {
+      tabSimBtn.classList.add("active");
+      tabCalBtn.classList.remove("active");
+      simView.classList.remove("hidden");
+      calView.classList.add("hidden");
+    });
+
+    tabCalBtn.addEventListener("click", () => {
+      tabCalBtn.classList.add("active");
+      tabSimBtn.classList.remove("active");
+      calView.classList.remove("hidden");
+      simView.classList.add("hidden");
+      updateGraphExportBox();
+    });
+
+    function refreshAllStationDropdowns() {
+      const homeSel = document.getElementById("homeNode");
+      const customSel = document.getElementById("customDestNode");
+      const editSel = document.getElementById("editStationSelect");
+
+      const prevHome = homeSel.value;
+      const prevCustom = customSel.value;
+      const prevEdit = editSel.value;
+
+      [homeSel, customSel, editSel].forEach((sel) => (sel.innerHTML = ""));
+
+      const entries = Object.entries(SCARBOROUGH_GRAPH);
+      entries.forEach(([key, data], idx) => {
+        const label = `${data.name} (LED #${data.led})`;
+        homeSel.add(new Option(label, key));
+        customSel.add(new Option(label, key));
+        editSel.add(new Option(label, key));
+        if (idx === entries.length - 1 && !prevCustom) customSel.value = key;
+      });
+
+      if (prevHome && SCARBOROUGH_GRAPH[prevHome]) homeSel.value = prevHome;
+      if (prevCustom && SCARBOROUGH_GRAPH[prevCustom]) customSel.value = prevCustom;
+      if (prevEdit && SCARBOROUGH_GRAPH[prevEdit]) editSel.value = prevEdit;
+
+      loadSelectedStationForEdit();
+      renderRoster();
+    }
+
+    // --- CALIBRATION & STATION RENAMER ---
+    async function lightCalibrationLed(idx) {
+      if (loopTimer) await stopSimulation();
+      currentCalLed = Math.max(0, Math.min(255, idx));
+      document.getElementById("calLedBadge").textContent = `LED #${currentCalLed}`;
+      document.getElementById("jumpLedInput").value = currentCalLed;
+
+      await sendCommand("CLEAR");
+      await sendCommand(`${currentCalLed},255,255,255`);
+      await sendCommand("SHOW");
+      log(`Calibration: Lit LED #${currentCalLed}`);
+    }
+
+    document.getElementById("prevLedBtn").addEventListener("click", () => lightCalibrationLed(currentCalLed - 1));
+    document.getElementById("nextLedBtn").addEventListener("click", () => lightCalibrationLed(currentCalLed + 1));
+    document.getElementById("jumpLedBtn").addEventListener("click", () => {
+      const val = parseInt(document.getElementById("jumpLedInput").value, 10);
+      if (!isNaN(val)) lightCalibrationLed(val);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!writer || calView.classList.contains("hidden") || document.activeElement.tagName === "INPUT") return;
+      if (e.key === "ArrowRight") lightCalibrationLed(currentCalLed + 1);
+      if (e.key === "ArrowLeft") lightCalibrationLed(currentCalLed - 1);
+    });
+
+    function loadSelectedStationForEdit() {
+      const key = document.getElementById("editStationSelect").value;
+      const station = SCARBOROUGH_GRAPH[key];
+      if (!station) return;
+      document.getElementById("editStationName").value = station.name;
+      document.getElementById("editStationLed").value = station.led;
+    }
+
+    document.getElementById("editStationSelect").addEventListener("change", loadSelectedStationForEdit);
+
+    document.getElementById("testStationLedBtn").addEventListener("click", () => {
+      const led = parseInt(document.getElementById("editStationLed").value, 10);
+      if (!isNaN(led)) lightCalibrationLed(led);
+    });
+
+    document.getElementById("saveStationBtn").addEventListener("click", () => {
+      const key = document.getElementById("editStationSelect").value;
+      const newName = document.getElementById("editStationName").value.trim();
+      const newLed = parseInt(document.getElementById("editStationLed").value, 10);
+
+      if (!newName || isNaN(newLed) || newLed < 0 || newLed > 255) {
+        log("Enter a valid station name and LED number (0-255).", true);
+        return;
+      }
+
+      SCARBOROUGH_GRAPH[key].name = newName;
+      SCARBOROUGH_GRAPH[key].led = newLed;
+      refreshAllStationDropdowns();
+      updateGraphExportBox();
+      log(`Updated ${key}: "${newName}" → LED #${newLed}`);
+    });
+
+    function updateGraphExportBox() {
+      const lines = Object.entries(SCARBOROUGH_GRAPH).map(
+        ([k, v]) => `  ${k}: { name: ${JSON.stringify(v.name)}, led: ${v.led}, neighbors: ${JSON.stringify(v.neighbors)} }`
+      );
+      document.getElementById("graphExportBox").value = `const SCARBOROUGH_GRAPH = {\n${lines.join(",\n")}\n};`;
+    }
+
+    // --- CHARACTER ROSTER & MULTI-CHARACTER ENGINE ---
+    document.getElementById("personality").addEventListener("change", (e) => {
+      document.getElementById("customDestWrapper").classList.toggle("hidden", e.target.value !== "CUSTOM_LOOP");
+    });
+
+    function hexToRgb(hex) {
+      const num = parseInt(hex.slice(1), 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function addCharacter(name, hexColor, homeKey, archetype, customDestKey = null) {
+      if (!SCARBOROUGH_GRAPH[homeKey]) {
+        log(`Skipped character ${name}: station key "${homeKey}" not found.`, true);
+        return;
+      }
+      let schedule, label;
+      if (archetype === "CUSTOM_LOOP") {
+        const destName = SCARBOROUGH_GRAPH[customDestKey]?.name || customDestKey;
+        label = `Loop: ${SCARBOROUGH_GRAPH[homeKey].name} ↔ ${destName}`;
+        schedule = [
+          { hour: 8,  target: customDestKey, activity: `Traveling to ${destName}` },
+          { hour: 16, target: "HOME",        activity: "Returning home" }
+        ];
+      } else {
+        label = LIFESTYLES[archetype].label;
+        schedule = LIFESTYLES[archetype].events;
+      }
+
+      roster.push({
+        id: nextCharId++,
+        name,
+        hexColor,
+        rgb: hexToRgb(hexColor),
+        homeKey,
+        label,
+        schedule,
+        currentNode: homeKey,
+        activePath: [],
+        recentHistory: [homeKey],
+        currentActivity: "At home",
+        lastTriggeredHour: -1
+      });
+      renderRoster();
+    }
+
+    window.removeCharacter = function (id) {
+      const idx = roster.findIndex((c) => c.id === id);
+      if (idx !== -1) {
+        log(`Removed ${roster[idx].name} from roster.`);
+        roster.splice(idx, 1);
+        renderRoster();
+      }
+    };
+
+    function renderRoster() {
+      const rosterList = document.getElementById("rosterList");
+      if (roster.length === 0) {
+        rosterList.innerHTML = `<div style="color:#777; font-size:0.85rem;">No characters added yet.</div>`;
+        return;
+      }
+      rosterList.innerHTML = roster
+        .map((c) => {
+          const curStation = SCARBOROUGH_GRAPH[c.currentNode] || { name: c.currentNode, led: "?" };
+          const homeStation = SCARBOROUGH_GRAPH[c.homeKey] || { name: c.homeKey };
+          return `
+            <div class="roster-item" style="border-left-color: ${c.hexColor};">
+              <div class="roster-info">
+                <strong>${c.name}</strong> — <span style="color:#ffd166;">${curStation.name} (LED #${curStation.led})</span>
+                <div class="roster-sub">Home: ${homeStation.name} | ${c.label} | <em>${c.currentActivity}</em></div>
+              </div>
+              <button class="remove-btn" type="button" onclick="removeCharacter(${c.id})">Remove</button>
+            </div>`;
+        })
+        .join("");
+    }
+
+    document.getElementById("addCharBtn").addEventListener("click", () => {
+      const name = document.getElementById("charName").value.trim() || `Resident ${nextCharId}`;
+      const color = document.getElementById("charColor").value;
+      const homeKey = document.getElementById("homeNode").value;
+      const archetype = document.getElementById("personality").value;
+      const customDest = document.getElementById("customDestNode").value;
+      addCharacter(name, color, homeKey, archetype, customDest);
+      log(`Added ${name} (${SCARBOROUGH_GRAPH[homeKey].name}) to roster.`);
+    });
+
+    function findRoute(startKey, endKey) {
+      if (!SCARBOROUGH_GRAPH[startKey] || !SCARBOROUGH_GRAPH[endKey]) return [startKey];
+      if (startKey === endKey) return [startKey];
+      const queue = [[startKey]];
+      const visited = new Set([startKey]);
+      while (queue.length > 0) {
+        const path = queue.shift();
+        const current = path[path.length - 1];
+        if (current === endKey) return path;
+        for (const neighbor of SCARBOROUGH_GRAPH[current].neighbors) {
+          if (!visited.has(neighbor) && SCARBOROUGH_GRAPH[neighbor]) {
+            visited.add(neighbor);
+            queue.push([...path, neighbor]);
+          }
+        }
+      }
+      return [startKey];
+    }
+
+    function formatClock(totalMinutes) {
+      const day = Math.floor(totalMinutes / 1440) + 1;
+      const minsInDay = totalMinutes % 1440;
+      const hh = String(Math.floor(minsInDay / 60)).padStart(2, "0");
+      const mm = String(minsInDay % 60).padStart(2, "0");
+      return { day, hour: Math.floor(minsInDay / 60), text: `Day ${day} | ${hh}:${mm}` };
+    }
+
+    simulateBtn.addEventListener("click", () => {
+      if (roster.length === 0) {
+        log("Add at least one character first.", true);
+        return;
+      }
+      if (loopTimer) clearInterval(loopTimer);
+      isTicking = false;
+
+      const speedMs = parseInt(document.getElementById("charSpeed").value, 10);
+      const trailLen = parseInt(document.getElementById("trailLength").value, 10);
+
+      roster.forEach((c) => {
+        c.currentNode = c.homeKey;
+        c.activePath = [];
+        c.recentHistory = [c.homeKey];
+        c.currentActivity = "At home";
+        c.lastTriggeredHour = -1;
+      });
+
+      let simMinutes = 6 * 60;
+      simulateBtn.disabled = true;
+      stopBtn.disabled = false;
+      log(`Started simulation with ${roster.length} character(s).`);
+
+      loopTimer = setInterval(async () => {
+        if (isTicking) return;
+        isTicking = true;
+
+        try {
+          const clock = formatClock(simMinutes);
+          const frameBuffer = new Map();
+
+          for (const char of roster) {
+            if (clock.hour !== char.lastTriggeredHour) {
+              const event = char.schedule.find((e) => e.hour === clock.hour);
+              if (event) {
+                char.lastTriggeredHour = clock.hour;
+                const destKey = event.target === "HOME" ? char.homeKey : event.target;
+                char.currentActivity = event.activity;
+                if (destKey !== char.currentNode && SCARBOROUGH_GRAPH[destKey]) {
+                  char.activePath = findRoute(char.currentNode, destKey).slice(1);
+                  log(`[${clock.text}] ${char.name}: ${char.currentActivity} → ${SCARBOROUGH_GRAPH[destKey].name}`);
+                }
+              }
+            }
+
+            if (char.activePath.length > 0) {
+              char.currentNode = char.activePath.shift();
+              char.recentHistory.push(char.currentNode);
+              if (char.recentHistory.length > trailLen + 1) char.recentHistory.shift();
+            } else if (char.recentHistory.length > 1) {
+              char.recentHistory.shift();
+            }
+
+            for (let i = 0; i < char.recentHistory.length; i++) {
+              const node = SCARBOROUGH_GRAPH[char.recentHistory[i]];
+              if (!node) continue;
+              const dist = char.recentHistory.length - 1 - i;
+              const fade = dist === 0 ? 1.0 : Math.max(0.15, 1 - dist / (trailLen + 1));
+
+              const existing = frameBuffer.get(node.led) || { r: 0, g: 0, b: 0 };
+              frameBuffer.set(node.led, {
+                r: Math.min(255, existing.r + Math.round(char.rgb.r * fade)),
+                g: Math.min(255, existing.g + Math.round(char.rgb.g * fade)),
+                b: Math.min(255, existing.b + Math.round(char.rgb.b * fade))
+              });
+            }
+          }
+
+          await sendCommand("CLEAR");
+          for (const [ledIdx, color] of frameBuffer.entries()) {
+            await sendCommand(`${ledIdx},${color.r},${color.g},${color.b}`);
+          }
+          await sendCommand("SHOW");
+          await sendCommand("TICK");
+
+          document.getElementById("statusBanner").textContent = `${clock.text} — ${roster.length} Active Resident(s)`;
+          renderRoster();
+          simMinutes += 15;
+        } finally {
+          isTicking = false;
+        }
+      }, speedMs);
+    });
+
+    async function stopSimulation() {
+      if (loopTimer) clearInterval(loopTimer);
+      loopTimer = null;
+      isTicking = false;
+      await sendCommand("CLEAR");
+      await sendCommand("SHOW");
+      if (writer) simulateBtn.disabled = false;
+      stopBtn.disabled = true;
+      document.getElementById("statusBanner").textContent = "Simulation Stopped";
+      log("Simulation stopped and matrix cleared.");
+    }
+
+    stopBtn.addEventListener("click", stopSimulation);
+
+    // Initialize UI with 3 default Scarborough characters matching the 9-station graph
+    refreshAllStationDropdowns();
+    addCharacter("Maya", "#00b4ff", "DON_VALLEY_STATION", "CROSSTOWN_RIDER");
+    addCharacter("Kenji", "#ff4d6d", "AGINCOURT_GO", "PACIFIC_MALL_FOODIE");
+    addCharacter("Samira", "#f59e0b", "SCARBOROUGH_GO", "EAST_COMMUTER");
+
+    // --- INTERNET REMOTE LISTENER (RECEIVES CHARACTERS FROM remote.html) ---
+    const HOST_ROOM_CODE = "scarborough-map-2026"; // Must match remote.html
+    const remoteClient = mqtt.connect("wss://broker.hivemq.com:8884/mqtt");
+
+    remoteClient.on("connect", () => {
+      const topic = `scarborough-sim/${HOST_ROOM_CODE}/spawn`;
+      remoteClient.subscribe(topic);
+      log(`🌐 Listening for remote characters on room: [${HOST_ROOM_CODE}]`);
+    });
+
+    remoteClient.on("message", (topic, message) => {
+      try {
+        const data = JSON.parse(message.toString());
+        addCharacter(data.name, data.color, data.homeKey, data.archetype, data.customDestKey);
+        log(`📱 Remote character arrived: ${data.name} (${data.archetype})!`);
+      } catch (e) {
+        log("Received invalid remote character packet.", true);
+      }
+    });
+  </script>
+</body>
+</html>
