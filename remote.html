@@ -740,8 +740,8 @@
       border: none;
       background: transparent;
       color: var(--ink-secondary);
-      padding: 0.95rem 1.25rem;
-      font-size: 0.98rem;
+      padding: 0.95rem 1.15rem;
+      font-size: 0.95rem;
       font-family: inherit;
       border-bottom: 3px solid transparent;
       white-space: nowrap;
@@ -819,7 +819,8 @@
       flex: 0 0 340px;
     }
 
-    .research-media-col img {
+    .research-media-col img,
+    .research-media-col video {
       width: 100%;
       height: 235px;
       object-fit: cover;
@@ -925,6 +926,131 @@
       border-radius: 4px;
     }
 
+    /* Iteration Milestone Log Cards + Process Media Grids */
+    .iteration-card {
+      background: #ffffff;
+      border: 1px solid var(--border-gallery);
+      border-left: 4px solid var(--accent-rt-blue);
+      border-radius: 12px;
+      padding: 1.75rem;
+      margin-bottom: 1.85rem;
+      box-shadow: 0 6px 20px rgba(26, 30, 28, 0.04);
+    }
+
+    .iteration-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .iteration-phase {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.82rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-bluff-ochre);
+      background: #faf6ee;
+      border: 1px solid #e6dcc8;
+      padding: 0.22rem 0.6rem;
+      border-radius: 4px;
+    }
+
+    .iteration-card h3 {
+      margin: 0.25rem 0 0.75rem 0;
+      font-size: 1.4rem;
+      font-weight: normal;
+      color: var(--ink-primary);
+    }
+
+    .iteration-card p {
+      margin: 0 0 0.9rem 0;
+      font-size: 1.03rem;
+      line-height: 1.74;
+      color: var(--ink-secondary);
+    }
+    .iteration-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .iteration-media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.15rem;
+      margin: 1.25rem 0;
+    }
+
+    .iteration-figure {
+      margin: 0;
+      background: #faf8f3;
+      border: 1px solid var(--border-gallery);
+      border-radius: 10px;
+      padding: 0.65rem;
+    }
+
+    .iteration-figure img,
+    .iteration-figure video {
+      width: 100%;
+      height: 260px;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+      background: #14181c;
+    }
+
+    .iteration-figure figcaption {
+      margin-top: 0.55rem;
+      font-size: 0.85rem;
+      font-style: italic;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .iteration-hero-figure {
+      margin: 1.25rem 0;
+      padding: 0.75rem;
+      background: #faf8f3;
+      border: 1px solid var(--border-gallery);
+      border-radius: 10px;
+      display: block;
+      width: 100%;
+    }
+
+    .iteration-hero-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 75vh;
+      object-fit: contain;
+      border-radius: 6px;
+      background: #14181c;
+    }
+
+    .iteration-hero-figure figcaption {
+      margin-top: 0.6rem;
+      font-size: 0.88rem;
+      font-style: italic;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .iteration-diff-box {
+      margin-top: 1rem;
+      padding: 0.95rem 1.1rem;
+      background: #f8f6f1;
+      border-radius: 8px;
+      border: 1px solid var(--border-gallery);
+      font-size: 0.96rem;
+      line-height: 1.6;
+      color: var(--ink-primary);
+    }
+    .iteration-diff-box strong {
+      color: var(--accent-ravine-green);
+    }
+
     .hopes-stack {
       display: flex;
       flex-direction: column;
@@ -955,6 +1081,69 @@
     }
     .hope-essay-card p:last-child {
       margin-bottom: 0;
+    }
+
+    /* Citations & Bibliography Cards */
+    .citation-section {
+      background: #ffffff;
+      border: 1px solid var(--border-gallery);
+      border-radius: 12px;
+      padding: 1.85rem;
+      margin-bottom: 1.75rem;
+      box-shadow: 0 6px 20px rgba(26, 30, 28, 0.04);
+    }
+
+    .citation-section h3 {
+      margin: 0 0 1.15rem 0;
+      font-size: 1.35rem;
+      font-weight: normal;
+      color: var(--accent-rt-blue);
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid #ebe5d8;
+    }
+
+    .citation-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .citation-item {
+      padding: 1rem 0;
+      border-bottom: 1px solid #f0ece3;
+    }
+    .citation-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .citation-title {
+      font-size: 1.08rem;
+      font-weight: bold;
+      color: var(--ink-primary);
+      margin: 0 0 0.3rem 0;
+    }
+
+    .citation-note {
+      font-size: 0.96rem;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      margin: 0 0 0.45rem 0;
+    }
+
+    .citation-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.85rem;
+      color: var(--accent-rt-blue);
+      text-decoration: underline;
+      word-break: break-all;
+      transition: color 0.16s ease;
+    }
+    .citation-link:hover {
+      color: var(--accent-bluff-ochre);
     }
 
     .colophon-card {
@@ -1055,7 +1244,8 @@
         width: 100%;
         flex: none;
       }
-      .research-media-col img {
+      .research-media-col img,
+      .research-media-col video {
         height: 210px;
       }
       .process-chapter {
@@ -1068,6 +1258,37 @@
       .colophon-detail {
         text-align: left;
       }
+      .iteration-figure img,
+    .iteration-figure video {
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+      background: #14181c;
+    }
+
+   .iteration-figure img,
+    .iteration-figure video {
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+      background: #14181c;
+    }
+
+    .iteration-figure.full-frame {
+      grid-column: 1 / -1;
+      width: 100%;
+    }
+
+    .iteration-figure.full-frame img,
+    .iteration-figure.full-frame video {
+      width: 100%;
+      height: auto;
+      max-height: none;
+      object-fit: contain;
     }
 
     @media (max-width: 600px) {
@@ -1075,6 +1296,10 @@
       .prompt-title { font-size: 1.42rem; }
       .swatch-grid { grid-template-columns: 1fr; }
       .vision-frame img, .vision-frame svg { height: 165px; }
+      .iteration-figure:not(.full-frame) img,
+      .iteration-figure:not(.full-frame) video {
+        height: 220px;
+      }
     }
   </style>
 </head>
@@ -1248,7 +1473,7 @@
         <div>
           <span id="vbLiveBadge" class="vb-badge">Resident Sent to Scarborough 2077</span>
           <h2 id="vbMastheadTitle" class="vb-book-title">Scarborough 2077: Transit, Light &amp; Civic Memory</h2>
-          <p id="vbLiveSub" class="vb-book-sub">Exhibition View-Book • Research, Fabrication &amp; Speculative Urbanism</p>
+          <p id="vbLiveSub" class="vb-book-sub">Exhibition View-Book • Research, Iteration &amp; Speculative Urbanism</p>
         </div>
         <button id="exitViewBookTop" type="button" class="vb-exit-btn">✕ Back to Resident Creator</button>
       </div>
@@ -1256,10 +1481,12 @@
 
     <nav class="vb-page-bar" aria-label="View-Book Pages">
       <div class="vb-page-bar-inner">
-        <button type="button" class="vb-page-tab active" data-page-index="0">Page 1: Research &amp; Context</button>
-        <button type="button" class="vb-page-tab" data-page-index="1">Page 2: Creation Process</button>
-        <button type="button" class="vb-page-tab" data-page-index="2">Page 3: Future Hopes &amp; Dreams</button>
-        <button type="button" class="vb-page-tab" data-page-index="3">Page 4: Credits</button>
+        <button type="button" class="vb-page-tab active" data-page-index="0">1. Research &amp; Context</button>
+        <button type="button" class="vb-page-tab" data-page-index="1">2. Creation Process</button>
+        <button type="button" class="vb-page-tab" data-page-index="2">3. Iteration &amp; Process Work</button>
+        <button type="button" class="vb-page-tab" data-page-index="3">4. Future Hopes</button>
+        <button type="button" class="vb-page-tab" data-page-index="4">5. Citations</button>
+        <button type="button" class="vb-page-tab" data-page-index="5">6. Credits</button>
       </div>
     </nav>
 
@@ -1283,10 +1510,10 @@
           <div class="research-prose-col">
             <h3>1. The Legacy of Line 3 (Scarborough RT)</h3>
             <p>
-              For nearly four decades, the elevated blue Line 3 trains connected Kennedy Station through Lawrence East, Ellesmere, Midland, Scarborough Centre, and McCowan. Elevated high above industrial corridors and residential neighbourhoods, the RT offered a distinctive panoramic view of Scarborough’s skyline and ravines.
+              Proposed in 1975 as a rapid transit spine for Scarborough’s expanding neighbourhoods, the elevated blue Line 3 trains connected Kennedy Station through Lawrence East, Ellesmere, Midland, Scarborough Centre, and McCowan for nearly four decades. Elevated high above industrial corridors and residential streets, the RT offered a distinctive panoramic view of Scarborough’s skyline and ravines.
             </p>
             <p>
-              Following its decommissioning and the transition toward the Scarborough Busway and deep-bore Line 2 Subway Extension, thousands of daily riders experienced lengthened transfers and crowded shuttle platforms. Studying this transition revealed how deeply elevated transit infrastructure shaped east-end identity—and why future transit must honour both speed and community memory.
+              Following its decommissioning due to aging infrastructure and budget constraints—and its replacement with a dedicated busway while awaiting the Line 2 Subway Extension—thousands of daily riders experienced lengthened transfers and crowded shuttle platforms. Studying this 50-year arc revealed how deeply elevated transit shaped east-end identity, and offered a direct benchmark for imagining what the next 50 years toward 2077 should achieve.
             </p>
           </div>
         </section>
@@ -1308,7 +1535,7 @@
               Field observations along Kingston Road, Morningside Avenue, Lawrence East, and Steeles highlighted how mixed-traffic congestion and narrow boarding zones disproportionately affect disabled commuters, shift workers, and students travelling between campuses like UTSC and Centennial College.
             </p>
             <p>
-              When dedicated transit lanes, level-boarding platforms, and generous priority bays are absent, those who are differently-abled can frequently become roadblocks as opposed to valued members of society. Friction in vibration, poor train/bus maintenance, and delayed commutes increase commuter friction. This can mean arguments, neglect, verbal & physical assault. By promoting a cross-scarborough transit network as opposed to the conventional means of transport which serve to solely shuttle scarbarians downtown, we establish the groundwork for a more beautiful Scarborough.
+              When dedicated transit lanes, level-boarding platforms, and generous priority bays are absent, those who are differently-abled can frequently become roadblocks as opposed to valued members of society. Friction in vibration, poor train/bus maintenance, and delayed commutes increase commuter friction. By promoting a cross-Scarborough transit network rather than corridors designed solely to shuttle Scarbarians downtown, we establish the groundwork for a more dignified east end.
             </p>
           </div>
         </section>
@@ -1323,7 +1550,7 @@
           <div class="research-prose-col">
             <h3>3. Cultural Anchors &amp; Neighbourhood Flows</h3>
             <p>
-              Scarborough is a polycentric city within a city—its daily movement patterns revolve around beloved community anchors rather than a single downtown core. From food courts at Pacific Mall and civic plazas at Scarborough Town Centre to coastal trails near Guildwood GO, each neighbourhood carries its own cultural history, and greater purpose for the GTA.
+              Scarborough is a polycentric city within a city—its daily movement patterns revolve around beloved community anchors rather than a single downtown core. From food courts at Pacific Mall and civic plazas at Scarborough Town Centre to coastal trails near Guildwood GO, each neighbourhood carries its own cultural history and greater purpose for the GTA.
             </p>
             <p>
               Every commuter archetype in the interactive creator reflects real journeys observed across these nine calibrated hubs, linking food, education, work, and home into a living tapestry of light.
@@ -1337,20 +1564,20 @@
         <div class="vb-page-kicker">Chapter II • Material Craft &amp; Systems Engineering</div>
         <h1 class="vb-page-heading">How Scarborough 2077 Was Built</h1>
         <p class="vb-page-lead">
-          Combining tactile physical fabrication—laser-cut acrylic planes and hand-threaded optical fibres—with real-time web networking to turn abstract transit data into a warm, human-scaled sculpture.
+          Combining tactile physical fabrication—laser-cut acrylic planes, poured epoxy resin waters, and hand-threaded optical fibres—with real-time web networking to turn abstract transit data into a warm, human-scaled sculpture.
         </p>
 
         <div class="process-chapter">
           <div class="chapter-numeral">01</div>
           <div class="chapter-body">
-            <h3>Vector Cartography &amp; Multi-Layered Laser-Cut Acrylic</h3>
+            <h3>Vector Cartography, Epoxy Resin &amp; Laser-Cut Acrylic</h3>
             <p>
-              Custom geographic vector files of Scarborough’s rail corridors, ravines (Highland Creek and the Don Valley), and arterial avenues were drafted and precision laser-cut into stacked acrylic sheets. Separating subterranean tunnels, at-grade busways, and elevated guideways onto distinct physical planes gives the map sculptural depth and allows edge-lit engravings to glow softly.
+              Custom geographic vector files of Scarborough’s neighbourhoods, ravines, and Lake Ontario shoreline were drafted and precision laser-cut into clear acrylic planes. Casting pigmented blue-green epoxy resin for the Lake Ontario basin alongside the laser-cut landmass gives the sculpture coastal depth and allows hand-drawn transit lines and illuminated station nodes to read clearly across the surface.
             </p>
             <div class="chapter-tech-tags">
               <span class="tech-chip">Vector GIS Cartography</span>
-              <span class="tech-chip">Laser-Cut Acrylic Stack</span>
-              <span class="tech-chip">Topographic Layers</span>
+              <span class="tech-chip">Laser-Cut Acrylic</span>
+              <span class="tech-chip">Poured Epoxy Resin</span>
             </div>
           </div>
         </div>
@@ -1360,12 +1587,12 @@
           <div class="chapter-body">
             <h3>Hand-Woven Fibre-Optic Light Loom</h3>
             <p>
-              To bring movement to the model without bulky wires crossing the landscape, individual optical fibres were hand-threaded beneath the base and anchored to a 16×16 WS2812B addressable LED matrix. Each station node receives light piped directly from its dedicated LED index, turning digital color values into crisp pinpoints of glow on the surface.
+              To bring movement to the model without bulky wires crossing the landscape, individual optical fibres were hand-threaded through drilled apertures in the acrylic map and anchored to a 256-LED (8×32) addressable matrix underneath. Each station node receives light piped directly from its dedicated LED index, turning digital color values into crisp pinpoints of glow on the surface.
             </p>
             <div class="chapter-tech-tags">
               <span class="tech-chip">End-Glow Optical Fibres</span>
-              <span class="tech-chip">WS2812B 16×16 Matrix</span>
-              <span class="tech-chip">Ambient Edge Strip</span>
+              <span class="tech-chip">256-LED (8×32) Matrix</span>
+              <span class="tech-chip">Diffuser Light Guide</span>
             </div>
           </div>
         </div>
@@ -1401,9 +1628,144 @@
         </div>
       </article>
 
-      <!-- PAGE 3: FUTURE HOPES & DREAMS -->
+      <!-- PAGE 3: PROJECT ITERATION & PROCESS WORK -->
       <article class="vb-page-sheet hidden" data-page-sheet="2">
-        <div class="vb-page-kicker">Chapter III • Speculative Urbanism &amp; Collective Care</div>
+        <div class="vb-page-kicker">Chapter III • Design Evolution, Prototyping &amp; Bench Documentation</div>
+        <h1 class="vb-page-heading">Project Iteration &amp; Process Work</h1>
+        <p class="vb-page-lead">
+          From initial proposal notes on TTC ridership decline to early LED matrix bench tests, scrap-acrylic neighbourhood simplification, epoxy resin casting, and collaborative presentation-day finishing.
+        </p>
+
+        <!-- ITERATION 01 -->
+        <section class="iteration-card">
+          <div class="iteration-meta">
+            <span class="iteration-phase">Iteration 01 • Ideation &amp; Conceptual Framing</span>
+          </div>
+          <h3>From Cynical Commuter Jokes to a 50-Year Speculative Horizon</h3>
+          <p>
+            The project originated in a reflection on Toronto’s commuter paradox: living in a city with 24-hour surface routes and frequent rail, yet experiencing daily winter delays, safety concerns, and overcrowding—a stark contrast to a decade prior when the TTC was named North America’s Best Transit Agency. Born and raised in Scarborough, I narrowed the scope to the corridors branching out from Kennedy Station and Scarborough Town Centre.
+          </p>
+          <p>
+            Looking back 51 years to 1975—when Line 3 (Scarborough RT) was first proposed to connect newly developing neighbourhoods—framed a clear temporal symmetry: if political deliberation and budget cuts brought us from an experimental elevated line to a replacement busway, what could dedicated investment build 50 years forward in 2077?
+          </p>
+          <div class="iteration-diff-box">
+            <strong>Design Shift:</strong> Moved away from critique-only urban commentary toward constructive, climate-adapted worldbuilding grounded in real Scarborough transit hubs.
+          </div>
+        </section>
+
+        <!-- ITERATION 02 -->
+        <section class="iteration-card">
+          <div class="iteration-meta">
+            <span class="iteration-phase">Iteration 02 • Early Electronics &amp; RGB Matrix Bench Testing</span>
+          </div>
+          <h3>Validating the 256-LED Matrix, Breadboard Power &amp; Serial Handshakes</h3>
+          <p>
+            Before fabricating any map geometry, I prototyped the electronic core on the workbench using an Arduino microcontroller, breadboard jumper distribution, external battery power, and a flexible 8×32 (256-LED) WS2812B matrix. Early rainbow sweeps confirmed addressing order, current draw limits, and smooth color interpolation over USB serial at 115200 baud.
+          </p>
+
+          <div class="iteration-media-grid">
+            <figure class="iteration-figure">
+              <img src="images/rgb_matrix_testing_early.jpg" alt="Early RGB 8x32 LED matrix testing on desk with Arduino and breadboard" />
+              <figcaption>
+                Fig 3.1 — Early bench test driving the flexible 256-LED matrix via breadboard and Arduino to verify pixel addressing and brightness stability.
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="iteration-diff-box">
+            <strong>Hardware Milestone:</strong> Verified reliable multi-pixel color updates and isolated common grounds before coupling optical fibres to individual LED diodes.
+          </div>
+        </section>
+
+        <!-- ITERATION 03 -->
+        <section class="iteration-card">
+          <div class="iteration-meta">
+            <span class="iteration-phase">Iteration 03 • Cartographic Simplification &amp; Prototype One Light Test</span>
+          </div>
+          <h3>Breaking Scarborough into Numbered Acrylic Zones &amp; Routing First Light</h3>
+          <p>
+            Raw GIS street grids of Scarborough proved too visually dense for a tactile light sculpture. In Prototype One, I overlaid numbered pieces of leftover tinted acrylic (zones <code>1</code> through <code>14</code>) onto a printed neighbourhood map to abstract Scarborough into clean, readable district polygons—then drilled test apertures and threaded optical fibres from the LED matrix underneath to verify how blue and cyan station lights read through the surface.
+          </p>
+
+          <div class="iteration-media-grid">
+            <figure class="iteration-figure">
+              <img src="images/Prototype_one_testing_neighbourhood_simplification_using_leftover_acryllic.jpg" alt="Prototype one testing neighbourhood simplification using numbered leftover acrylic pieces" />
+              <figcaption>
+                Fig 3.2 — Prototype One: Testing district simplification using numbered leftover acrylic shards (1–14) over a printed Scarborough map base.
+              </figcaption>
+            </figure>
+            <figure class="iteration-figure">
+              <video id="prototypeVideo" autoplay loop muted playsinline controls preload="auto">
+                <source src="images/video_1.mp4" type="video/mp4" />
+                Your browser could not play this video format. Convert video_1.mp4 to H.264 MP4.
+              </video>
+              <figcaption>
+                Fig 3.3 — Live light-through-map test (<code>video_1.mp4</code>): Glowing blue and cyan optical fibre nodes emerging through the prototype map surface.
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="iteration-diff-box">
+            <strong>Spatial Breakthrough:</strong> Simplified dense suburban road networks into 14 legible neighbourhood regions and decoupled physical fibre routing from LED indices via Web Serial calibration.
+          </div>
+        </section>
+
+        <!-- ITERATION 04 -->
+        <section class="iteration-card">
+          <div class="iteration-meta">
+            <span class="iteration-phase">Iteration 04 • Final Sculpture Fabrication &amp; Epoxy Resin Assembly</span>
+          </div>
+          <h3>Poured Epoxy Resin Shoreline, Laser-Cut Acrylic &amp; Underside Fibre Loom</h3>
+          <p>
+            For the final physical build, I combined precision laser-cut acrylic for Scarborough’s landmass and neighbourhood blocks with a poured blue-green epoxy resin basin representing Lake Ontario and the Bluffs coastline. Underneath the base, resistor-protected power rails, the Arduino, and a custom light-guide diffuser feed bundles of end-glow optical fibres directly into the drilled station nodes.
+          </p>
+
+          <div class="iteration-media-grid">
+            <figure class="iteration-figure">
+              <img src="images/Creation_of_final_scarb.jpg" alt="Underside electronics, breadboard resistors, Arduino, and optical fibre bundle assembly" />
+              <figcaption>
+                Fig 3.4 — Underside hardware integration: Arduino, resistor array, power jack, and optical fibre bundles routed to the 256-LED matrix.
+              </figcaption>
+            </figure>
+            <figure class="iteration-figure">
+              <img src="images/Final_Scarb_Assembled_epoxyrezin_and_lazercutacryllic.jpg" alt="Assembled final Scarborough map with shimmering blue-green epoxy resin and laser-cut acrylic" />
+              <figcaption>
+                Fig 3.5 — Assembled sculpture pairing the laser-cut Scarborough landmass with shimmering blue-green epoxy resin waters and patterned border trim.
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="iteration-diff-box">
+            <strong>Fabrication Synthesis:</strong> Merged tactile resin casting and laser-cut acrylic with a serviceable underside electronics bay so individual station fibres remain accessible.
+          </div>
+        </section>
+
+        <!-- ITERATION 05 -->
+        <section class="iteration-card">
+          <div class="iteration-meta">
+            <span class="iteration-phase">Iteration 05 • Presentation-Day Collaboration &amp; Interactive View-Book</span>
+          </div>
+          <h3>Hand-Drawn Transit Corridors &amp; Participatory Mobile Worldbuilding</h3>
+          <p>
+            On presentation day, classmates collaborated directly on the assembled piece—using paint markers to trace glowing transit lines across the clear acrylic surface while live LEDs pulsed underneath. Simultaneously, the visitor interface evolved from a dense form into this accessible, 5-step mobile creator and gallery View-Book connected over MQTT (<code>scarborough-map-2026</code>), letting viewers spawn their own resident onto the sculpture and explore 2077 climate-adapted stations.
+          </p>
+
+          <figure class="iteration-hero-figure">
+            <img src="images/Classmates_working_on_final_scarb_presentationday.jpg" alt="Classmates collaborating with paint markers on the illuminated Scarborough 2077 sculpture on presentation day" />
+            <figcaption>
+              Fig 3.6 — Presentation day: Classmates tracing transit corridors across the illuminated acrylic and epoxy resin sculpture as live LEDs glow beneath.
+            </figcaption>
+          </figure>
+
+          <div class="iteration-diff-box">
+            <strong>Exhibition Outcome:</strong> Transformed a static map into a shared civic artifact—combining collaborative hand-drawn linework, live fibre-optic telemetry, and a 5-step mobile resident creator.
+          </div>
+        </section>
+      </article>
+
+      <!-- PAGE 4: FUTURE HOPES & DREAMS -->
+      <article class="vb-page-sheet hidden" data-page-sheet="3">
+        <div class="vb-page-kicker">Chapter IV • Speculative Urbanism &amp; Collective Care</div>
         <h1 class="vb-page-heading">Future Hopes &amp; Dreams for Scarborough 2077</h1>
         <p class="vb-page-lead">
           Too often, visions of the future lean toward cold, dystopian surveillance. Scarborough 2077 proposes the opposite: a climate-resilient, regenerative city where technology serves public joy, ecological healing, and universal access.
@@ -1433,9 +1795,108 @@
         </div>
       </article>
 
-      <!-- PAGE 4: CREDITS -->
-      <article class="vb-page-sheet hidden" data-page-sheet="3">
-        <div class="vb-page-kicker">Chapter IV • Colophon &amp; Acknowledgments</div>
+      <!-- PAGE 5: CITATIONS & REFERENCES -->
+      <article class="vb-page-sheet hidden" data-page-sheet="4">
+        <div class="vb-page-kicker">Chapter V • Research Bibliography &amp; Technical Sources</div>
+        <h1 class="vb-page-heading">Citations &amp; Reference Links</h1>
+        <p class="vb-page-lead">
+          Historical archives, regional transit plans, urban ridership analyses, and fabrication tutorials that informed the conceptual worldbuilding and physical construction of <em>Scarborough 2077</em>.
+        </p>
+
+        <section class="citation-section">
+          <h3>Conceptual, Historical &amp; Urban Transit References</h3>
+          <ul class="citation-list">
+            <li class="citation-item">
+              <div class="citation-title">Transit Toronto — Line 3 Scarborough RT History (1975–2023)</div>
+              <p class="citation-note">
+                Archival documentation of the 1975 intermediate capacity transit proposal, alignment planning, and the operational history of Scarborough’s elevated Line 3 corridor.
+              </p>
+              <a class="citation-link" href="https://transittoronto.ca/subway/5107.shtml" target="_blank" rel="noopener noreferrer">
+                https://transittoronto.ca/subway/5107.shtml ↗
+              </a>
+            </li>
+
+            <li class="citation-item">
+              <div class="citation-title">City of Toronto — Scarborough East Rapid Transit Expansion</div>
+              <p class="citation-note">
+                Municipal planning documents detailing rapid transit expansion, busway transitions, and long-term east-end connectivity projects across Scarborough.
+              </p>
+              <a class="citation-link" href="https://www.toronto.ca/services-payments/streets-parking-transportation/transit-in-toronto/transit-expansion/scarborough-east-rapid-transit/" target="_blank" rel="noopener noreferrer">
+                https://www.toronto.ca/services-payments/streets-parking-transportation/transit-in-toronto/transit-expansion/scarborough-east-rapid-transit/ ↗
+              </a>
+            </li>
+
+            <li class="citation-item">
+              <div class="citation-title">GTA Transit 2050 — Regional Speculative Transit Network</div>
+              <p class="citation-note">
+                Long-horizon regional rail and rapid transit mapping exploring integrated multi-hub connectivity across the Greater Toronto Area.
+              </p>
+              <a class="citation-link" href="https://www.gtatransit2050.org/" target="_blank" rel="noopener noreferrer">
+                https://www.gtatransit2050.org/ ↗
+              </a>
+            </li>
+
+            <li class="citation-item">
+              <div class="citation-title">Fraser Institute — TTC Ridership &amp; Commuter Satisfaction Analysis</div>
+              <p class="citation-note">
+                Contextualizes year-over-year shifts in Toronto Transit Commission ridership recovery, service reliability perceptions, and post-pandemic commuter patterns.
+              </p>
+              <a class="citation-link" href="https://www.fraserinstitute.org/" target="_blank" rel="noopener noreferrer">
+                https://www.fraserinstitute.org/ ↗
+              </a>
+            </li>
+
+            <li class="citation-item">
+              <div class="citation-title">American Public Transportation Association (APTA) — 2017 Outstanding Public Transportation System Achievement Award</div>
+              <p class="citation-note">
+                Historical benchmark recognizing the TTC as Best Transit Agency in North America in 2017, serving as a comparative touchstone for service expectations a decade later.
+              </p>
+              <a class="citation-link" href="https://www.apta.com/" target="_blank" rel="noopener noreferrer">
+                https://www.apta.com/ ↗
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <section class="citation-section">
+          <h3>Technical Fabrication &amp; Environmental Design References</h3>
+          <ul class="citation-list">
+            <li class="citation-item">
+              <div class="citation-title">Working with Resin &amp; Fibre Optics — Video Fabrication Reference</div>
+              <p class="citation-note">
+                Material study on light piping, end-glow optical fibre illumination, and embedding light channels within translucent epoxy resin media.
+              </p>
+              <a class="citation-link" href="https://youtu.be/ALxIzhQQe04?si=GQEUSrna3OfEFuCq" target="_blank" rel="noopener noreferrer">
+                https://youtu.be/ALxIzhQQe04?si=GQEUSrna3OfEFuCq ↗
+              </a>
+            </li>
+
+            <li class="citation-item">
+              <div class="citation-title">Laser Cutting Topographic Maps — Cartographic Layering Guide</div>
+              <p class="citation-note">
+                Workflow reference for converting geographic elevation and street network vectors into stacked, precision laser-cut acrylic layers.
+              </p>
+              <a class="citation-link" href="https://youtu.be/53HoVZfIoEk?si=NnKJZhLnH0MTQnvQ" target="_blank" rel="noopener noreferrer">
+                https://youtu.be/53HoVZfIoEk?si=NnKJZhLnH0MTQnvQ ↗
+              </a>
+            </li>
+
+            <li class="citation-item">
+              <div class="citation-title">Cademix Institute — Beginner’s Guide to Environmental Planning &amp; Design (CR003035)</div>
+              <p class="citation-note">
+                Environmental planning principles used to ground the 2077 climate-adapted infrastructure, watershed protection, and ravine stewardship narratives.
+              </p>
+              <a class="citation-link" href="https://programs.cademix.org/programs/beginners-guide-to-environmental-planning-cr003035/" target="_blank" rel="noopener noreferrer">
+                https://programs.cademix.org/programs/beginners-guide-to-environmental-planning-cr003035/ ↗
+              </a>
+            </li>
+          </ul>
+        </section>
+      </article>
+
+      <!-- PAGE 6: CREDITS & AI STATEMENT -->
+      <article class="vb-page-sheet hidden" data-page-sheet="5">
+        <div class="vb-page-kicker">Chapter VI • Colophon, Acknowledgments &amp; AI Statement</div>
         <h1 class="vb-page-heading">Credits &amp; Community Acknowledgments</h1>
         <p class="vb-page-lead">
           Scarborough 2077 is a collaborative bridge between creative technology, tactile craft, and community storytelling in the Greater Toronto Area.
@@ -1449,11 +1910,11 @@
             </li>
             <li>
               <span class="colophon-role">Physical Sculpture &amp; Fabrication</span>
-              <span class="colophon-detail">Laser-Cut Acrylic Stack, Optical Fibre Loom &amp; Custom Enclosure</span>
+              <span class="colophon-detail">Laser-Cut Acrylic Landmass, Poured Epoxy Resin &amp; Optical Fibre Loom</span>
             </li>
             <li>
               <span class="colophon-role">Embedded Hardware &amp; Electronics</span>
-              <span class="colophon-detail">Arduino Microcontroller, WS2812B 16×16 Matrix &amp; Ambient Strip</span>
+              <span class="colophon-detail">Arduino Microcontroller, 256-LED (8×32) Matrix &amp; Breadboard Power</span>
             </li>
             <li>
               <span class="colophon-role">Interactive Software &amp; Networking</span>
@@ -1463,8 +1924,72 @@
         </div>
 
         <blockquote class="editorial-pullquote">
-          Special thanks to the Scarborough transit riders, youth builders, educators, and community members whose daily journeys and stories inspired this work.
+          Special thanks to the Scarborough transit riders, classmates, youth builders, educators, and community members whose daily journeys and hands-on support brought this work to life.
         </blockquote>
+
+        <!-- AI & COMPUTATIONAL TRANSPARENCY STATEMENT -->
+        <section class="citation-section">
+          <h3>AI &amp; Computational Process Statement</h3>
+          <p class="citation-note" style="margin-bottom: 1.25rem; font-size: 1rem; color: var(--ink-primary);">
+            In keeping with transparent creative technology practice, the following documentation outlines the generative AI harness, prompting strategy, human-led modifications, and computational footprint behind the digital twin and gallery interface of <em>Scarborough 2077</em>.
+          </p>
+
+          <ul class="citation-list">
+            <li class="citation-item">
+              <div class="citation-title">1. Harness, Models &amp; Workflow Roles</div>
+              <p class="citation-note">
+                <strong>Primary Harness:</strong> Browser-based Gemini chat running Hydrogen primarily, paired with local VS Code using Claude Opus for technical assistance.<br />
+                <strong>Models &amp; Rationale:</strong> Google Gemini was my chatbot of choice because I have a pre-existing premium Google subscription. I decided to use A.I. to prepare the tasks which my personal artistic expertise couldn't play a significant role in so I could focus my time on coordinating the many pieces of this complex display together.
+              </p>
+            </li>
+
+            <li class="citation-item">
+              <div class="citation-title">2. Context Decisions &amp; Grounding Strategy</div>
+              <p class="citation-note">
+                Rather than letting generative outputs default to generic "cyberpunk metropolis" tropes, context windows were strictly anchored in hyper-local Scarborough geography and civic history. I fed the model specific station coordinates (Kennedy, Scarborough Centre, Lawrence RT, Pacific Mall, Guildwood GO), archival Line 3 RT timelines (1975–2023), 50-year Lake Ontario sea-level/stormwater projections, and explicit accessibility requirements (level boarding, tactile pathways) so the display would reflect a real Scarbarian's reality living in Scarborough 2077.
+              </p>
+            </li>
+
+            <li class="citation-item">
+              <div class="citation-title">3. Rough Computational Cost Estimate (Per Interface)</div>
+              <p class="citation-note">
+                Across approximately 18–22 iterative turns spanning initial prototyping, debugging, and editorial refinement:<br />
+                • <strong>Host Simulator &amp; Web Serial Calibrator (<code>host.html</code>):</strong> ~110,000 input tokens / ~28,000 output tokens (~8–10 turns).<br />
+                • <strong>Mobile Resident Creator &amp; View-Book (<code>index.html</code>):</strong> ~165,000 input tokens / ~42,000 output tokens (~10–12 turns, including full-file state passes and bespoke SVG scene generation).<br />
+                • <strong>Arduino C++ LED Matrix Firmware:</strong> ~22,000 input tokens / ~6,500 output tokens (~4 turns).<br />
+                <strong>Total Estimated Footprint:</strong> ~373,500 combined tokens (~$0.50–$1.40 CAD)
+              </p>
+            </li>
+
+            <li class="citation-item">
+              <div class="citation-title">4. Modification &amp; Integration into the Physical System</div>
+              <p class="citation-note">
+                AI-generated code and visuals were never deployed blindly; every output required empirical bench-testing and structural rewriting:<br />
+                • <strong>Hardware &amp; Wiring Overrides:</strong> When initial combined LED sketches caused flickering and power instability between the 256-LED matrix and 10-LED ambient strip, I restructured the Arduino timing loops, isolated common ground paths, and calibrated brightness caps physically on the bench.<br />
+                • <strong>Spatial Calibration:</strong> Because hand-threaded optical fibres did not follow sequential matrix indices, I overrode hardcoded array assumptions by building a live Web Serial node-mapping tool.<br />
+                • <strong>Editorial &amp; Cultural Authorship:</strong> All artist statements, research essays, accessibility critiques, and local photography (<em>Bluffs, Pacific Mall, Patty Time, Rouge Park</em>) were authored, curatorial-edited, and integrated directly by me to ensure authentic Scarbarian voice.
+              </p>
+            </li>
+
+            <li class="citation-item">
+              <div class="citation-title">5. Reflection on Creative Process &amp; Design Impact</div>
+              <p class="citation-note">
+                Working with Generative AI enabled me to finally produce one of the massively-multithreaded projects I have had in my brain since I was a child. I always imagine creating displays and work which is too difficult to explain or keep creatively aligned in a group, but also too multifaceted, requiring immense technical skill in a multitude of areas which I won't have for another decade. A.I. made my largest challenge project management, acquiring and assembling the physical materials, and fabrication of a cohesive narrative.
+                <br /><br />
+                To properly and ethically integrate A.I. into my workflow, I will create personal models to be run locally with the hopes that my A.I. can begin to grow with me, and be more individualistic to provide the unique value that humans strive for in artwork.
+              </p>
+            </li>
+          </ul>
+
+          <div class="iteration-diff-box" style="margin-top: 1.35rem;">
+            <strong>Appendix — Representative Task Prompts Used in Workflow:</strong>
+            <ul style="margin: 0.6rem 0 0 1.15rem; padding: 0; font-size: 0.92rem; line-height: 1.65; color: var(--ink-secondary);">
+              <li style="margin-bottom: 0.45rem;"><em>Hardware &amp; Serial Sync:</em> "Write an Arduino sketch for an 8×32 WS2812B matrix on pin 6 and a 10-LED strip that listens over Serial at 115200 baud and smoothly interpolates station node colors without blocking."</li>
+              <li style="margin-bottom: 0.45rem;"><em>Remote UI &amp; Theme Shift:</em> "Refactor the mobile resident creator into an accessible, one-prompt-at-a-time serif light theme with Scarborough iconography, a crossfading local landmark slideshow, and a multi-page gallery View-Book."</li>
+              <li><em>Speculative Worldbuilding:</em> "Generate bespoke inline SVG scenes and climate-adaptation captions for each of the 9 calibrated Scarborough transit stations in 2077, addressing 50-year Lake Ontario rising water levels and storm resilience."</li>
+            </ul>
+          </div>
+        </section>
       </article>
 
     </div>
@@ -1484,9 +2009,8 @@
   <script>
     // =========================================================================
     // ICONIC SCARBOROUGH LANDMARKS BACKGROUND SLIDESHOW
-    // (Replace any URL below with your own local image path, e.g., "images/bluffs.jpg")
     // =========================================================================
-   const SCARBOROUGH_BACKDROPS = [
+    const SCARBOROUGH_BACKDROPS = [
       {
         title: "Scarborough Bluffs • Bluffer’s Park",
         url: "images/bluffs.jpg"
@@ -1526,7 +2050,7 @@
         currentSlide = (currentSlide + 1) % slideEls.length;
         slideEls[currentSlide].classList.add("active");
         captionPill.textContent = SCARBOROUGH_BACKDROPS[currentSlide].title;
-      }, 7500); // Smooth crossfade every 7.5 seconds
+      }, 7500);
     })();
 
     // --- BESPOKE 2077 CYBERPUNK CLIMATE-ADAPTED SCARBOROUGH ARTWORK GENERATOR ---
@@ -2032,6 +2556,16 @@
         sheet.classList.toggle("hidden", parseInt(sheet.dataset.pageSheet, 10) !== activeBookPage);
       });
 
+      const protoVideo = document.getElementById("prototypeVideo");
+      if (protoVideo) {
+        if (activeBookPage === 2) {
+          protoVideo.muted = true;
+          protoVideo.play().catch(() => {});
+        } else {
+          protoVideo.pause();
+        }
+      }
+
       vbPrevPageBtn.disabled = activeBookPage === 0;
       vbNextPageBtn.disabled = activeBookPage === totalBookPages - 1;
       vbNextPageBtn.textContent = activeBookPage === totalBookPages - 1 ? "End of Book" : "Next Page →";
@@ -2059,7 +2593,7 @@
       } else {
         badge.textContent = "Exhibition View-Book";
         badge.style.background = "#006699";
-        sub.textContent = "Exhibition View-Book • Research, Fabrication & Speculative Urbanism";
+        sub.textContent = "Exhibition View-Book • Research, Iteration & Speculative Urbanism";
       }
 
       goToBookPage(0);
